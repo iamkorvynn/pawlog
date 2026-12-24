@@ -438,17 +438,23 @@ class PawLogController extends ChangeNotifier {
 
   Future<void> deleteVetRecord(int id) => repository.deleteVetRecord(id);
 
+  /// Applies preferences locally first so rapid sequential setters compose
+  /// instead of overwriting each other with stale stream state.
+  Future<void> _updatePreferences(UserPreferences next) {
+    _preferences = next;
+    notifyListeners();
+    return repository.updateSettings(next);
+  }
+
   Future<void> setThemeMode(AppThemeChoice mode) =>
-      repository.updateSettings(_preferences.copyWith(themeMode: mode));
+      _updatePreferences(_preferences.copyWith(themeMode: mode));
 
   Future<void> setWeightUnit(WeightUnit unit) =>
-      repository.updateSettings(_preferences.copyWith(weightUnit: unit));
+      _updatePreferences(_preferences.copyWith(weightUnit: unit));
 
-  Future<void> setNotificationsEnabled(bool enabled) => repository
-      .updateSettings(_preferences.copyWith(notificationsEnabled: enabled));
+  Future<void> setNotificationsEnabled(bool enabled) => _updatePreferences(_preferences.copyWith(notificationsEnabled: enabled));
 
-  Future<void> completeOnboarding() => repository
-      .updateSettings(_preferences.copyWith(onboardingCompleted: true));
+  Future<void> completeOnboarding() => _updatePreferences(_preferences.copyWith(onboardingCompleted: true));
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
@@ -544,7 +550,7 @@ class PawLogController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   Future<void> setReminderPreferences(ReminderPreferences prefs) =>
-      repository.updateSettings(
+      _updatePreferences(
         _preferences.copyWith(
           digestEnabled: prefs.digestEnabled,
           digestHour: prefs.digestHour,
@@ -559,19 +565,18 @@ class PawLogController extends ChangeNotifier {
       );
 
   Future<void> setCurrencyCode(String code) =>
-      repository.updateSettings(_preferences.copyWith(currencyCode: code));
+      _updatePreferences(_preferences.copyWith(currencyCode: code));
 
-  Future<void> setMonthlyBudget(double? budget) => repository.updateSettings(
+  Future<void> setMonthlyBudget(double? budget) => _updatePreferences(
         budget == null
             ? _preferences.copyWith(clearMonthlyBudget: true)
             : _preferences.copyWith(monthlyBudget: budget),
       );
 
-  Future<void> setReduceMotion(bool enabled) => repository
-      .updateSettings(_preferences.copyWith(reduceMotion: enabled));
+  Future<void> setReduceMotion(bool enabled) => _updatePreferences(_preferences.copyWith(reduceMotion: enabled));
 
   Future<void> setLargeText(bool enabled) =>
-      repository.updateSettings(_preferences.copyWith(largeText: enabled));
+      _updatePreferences(_preferences.copyWith(largeText: enabled));
 
   /// Bulk-complete schedules, returning per-schedule success/failure.
   Future<({List<int> succeeded, List<int> failed})> bulkCompleteSchedules(
