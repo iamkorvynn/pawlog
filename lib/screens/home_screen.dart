@@ -13,6 +13,7 @@ import '../widgets/phosphor_shim.dart';
 import '../widgets/stat_tile.dart';
 import '../widgets/task_row.dart';
 import 'add_edit_pet_screen.dart';
+import 'care_hub_screen.dart';
 import 'form_sheets.dart';
 import 'pet_detail_screen.dart';
 
@@ -66,6 +67,18 @@ class HomeScreen extends StatelessWidget {
                               style: textTheme.bodySmall,
                             ),
                           ],
+                        ),
+                      ),
+                      IconButton.filledTonal(
+                        tooltip: 'Care hub',
+                        onPressed: () => Navigator.of(context).push(
+                          PawPageRoute(
+                            builder: (_) => const CareHubScreen(),
+                          ),
+                        ),
+                        icon: const PhosphorIcon(
+                          PhosphorIconsRegular.heartbeat,
+                          size: 22,
                         ),
                       ),
                     ],
