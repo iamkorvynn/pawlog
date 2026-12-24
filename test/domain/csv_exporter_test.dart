@@ -552,7 +552,7 @@ void main() {
   });
 
   group('ExportOptions', () {
-    test('const defaults enable all eight tables', () {
+    test('const defaults enable all thirteen tables', () {
       const opts = ExportOptions();
       expect(opts.includePets, isTrue);
       expect(opts.includeCareLogs, isTrue);
@@ -562,7 +562,12 @@ void main() {
       expect(opts.includeMeals, isTrue);
       expect(opts.includeWalks, isTrue);
       expect(opts.includeCosts, isTrue);
-      expect(opts.selectedCount, 8);
+      expect(opts.includeGrooming, isTrue);
+      expect(opts.includeTraining, isTrue);
+      expect(opts.includeSymptoms, isTrue);
+      expect(opts.includeDocuments, isTrue);
+      expect(opts.includeVetAppointments, isTrue);
+      expect(opts.selectedCount, 13);
     });
 
     test('copyWith updates only requested fields and recalculates selectedCount',
@@ -581,7 +586,7 @@ void main() {
       expect(updated.includeMeals, isFalse);
       expect(updated.includeWalks, isFalse);
       expect(updated.includeCosts, isFalse);
-      expect(updated.selectedCount, 5);
+      expect(updated.selectedCount, 10);
     });
 
     test('selectedCount returns 0 when all tables are excluded', () {
@@ -594,6 +599,11 @@ void main() {
         includeMeals: false,
         includeWalks: false,
         includeCosts: false,
+        includeGrooming: false,
+        includeTraining: false,
+        includeSymptoms: false,
+        includeDocuments: false,
+        includeVetAppointments: false,
       );
       expect(none.selectedCount, 0);
     });
