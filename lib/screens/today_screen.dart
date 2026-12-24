@@ -8,7 +8,9 @@ import '../widgets/animated_primitives.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/phosphor_shim.dart';
 import '../widgets/task_row.dart';
+import '../domain/logic/reminder_digest.dart';
 import 'add_edit_pet_screen.dart';
+import 'reminders_screen.dart';
 import 'form_sheets.dart';
 import 'pet_detail_screen.dart';
 
@@ -59,9 +61,23 @@ class _TodayScreenState extends State<TodayScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final hasAny = overdue.isNotEmpty || dueToday.isNotEmpty || upcoming.isNotEmpty;
 
+    final digest = ReminderDigest.buildDigest(
+      tasks: controller.activeTasks,
+      date: controller.now,
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Today'),
+        actions: [
+          IconButton(
+            tooltip: 'Reminder digest',
+            icon: const PhosphorIcon(PhosphorIconsRegular.bell, size: 22),
+            onPressed: () => Navigator.of(context).push(
+              PawPageRoute(builder: (_) => const RemindersScreen()),
+            ),
+          ),
+        ],
       ),
       body: !hasAny
           ? controller.activePets.isEmpty
@@ -90,6 +106,43 @@ class _TodayScreenState extends State<TodayScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
               children: [
+                FadeSlideEntrance(
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? PawColors.darkApricotSoft
+                          : PawColors.apricotSoft,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        const PhosphorIcon(
+                          PhosphorIconsRegular.bell,
+                          size: 22,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                digest.headline,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              if (digest.bodyLines.isNotEmpty)
+                                Text(
+                                  digest.bodyLines.first,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 if (overdue.isNotEmpty)
                   _GroupSection(
                     title: 'Overdue',
