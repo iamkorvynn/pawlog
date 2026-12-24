@@ -29,6 +29,7 @@ class _AddEditPetScreenState extends State<AddEditPetScreen> {
   final _nameController = TextEditingController();
   final _breedController = TextEditingController();
   final _weightController = TextEditingController();
+  final _targetWeightController = TextEditingController();
   final _microchipController = TextEditingController();
   final _notesController = TextEditingController();
 
@@ -40,6 +41,7 @@ class _AddEditPetScreenState extends State<AddEditPetScreen> {
   String? _nameError;
   String? _breedError;
   String? _weightError;
+  String? _targetWeightError;
   String? _microchipError;
   String? _dobError;
   String? _notesError;
@@ -67,10 +69,15 @@ class _AddEditPetScreenState extends State<AddEditPetScreen> {
     super.didChangeDependencies();
     if (!_weightInitialized) {
       _weightInitialized = true;
+      final unit = PawLogScope.of(context).weightUnit;
       final weightKg = widget.existing?.weightKg;
       if (weightKg != null) {
-        final unit = PawLogScope.of(context).weightUnit;
         _weightController.text = unit.format(weightKg, includeUnit: false);
+      }
+      final targetKg = widget.existing?.targetWeightKg;
+      if (targetKg != null) {
+        _targetWeightController.text =
+            unit.format(targetKg, includeUnit: false);
       }
     }
   }
@@ -80,6 +87,7 @@ class _AddEditPetScreenState extends State<AddEditPetScreen> {
     _nameController.dispose();
     _breedController.dispose();
     _weightController.dispose();
+    _targetWeightController.dispose();
     _microchipController.dispose();
     _notesController.dispose();
     super.dispose();
@@ -130,6 +138,8 @@ class _AddEditPetScreenState extends State<AddEditPetScreen> {
     final breedErr = PawValidators.breed(_breedController.text);
     final weightErr =
         PawValidators.optionalWeight(_weightController.text, unit);
+    final targetWeightErr =
+        PawValidators.optionalWeight(_targetWeightController.text, unit);
     final chipErr = PawValidators.microchip(_microchipController.text);
     final dobErr = PawValidators.dateOfBirth(_dateOfBirth, now: controller.now);
     final notesErr = PawValidators.notes(_notesController.text);
@@ -138,12 +148,13 @@ class _AddEditPetScreenState extends State<AddEditPetScreen> {
       _nameError = nameErr;
       _breedError = breedErr;
       _weightError = weightErr;
+      _targetWeightError = targetWeightErr;
       _microchipError = chipErr;
       _dobError = dobErr;
       _notesError = notesErr;
     });
 
-    if ([nameErr, breedErr, weightErr, chipErr, dobErr, notesErr]
+    if ([nameErr, breedErr, weightErr, targetWeightErr, chipErr, dobErr, notesErr]
         .any((e) => e != null)) {
       setState(() => _shakeCount += 1);
       return;
@@ -157,6 +168,8 @@ class _AddEditPetScreenState extends State<AddEditPetScreen> {
       sex: _sex,
       dateOfBirth: _dateOfBirth,
       weightKg: parseOptionalWeightKg(_weightController.text, unit),
+      targetWeightKg:
+          parseOptionalWeightKg(_targetWeightController.text, unit),
       microchip: _microchipController.text,
       photoPath: _photoPath,
       notes: _notesController.text,
@@ -350,6 +363,21 @@ class _AddEditPetScreenState extends State<AddEditPetScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _targetWeightController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: 'Target weight (${unit.symbol}, optional)',
+                    errorText: _targetWeightError,
+                  ),
+                  onChanged: (_) {
+                    if (_targetWeightError != null) {
+                      setState(() => _targetWeightError = null);
+                    }
+                  },
                 ),
                 const SizedBox(height: 14),
                 TextField(
