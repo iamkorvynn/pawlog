@@ -13,6 +13,7 @@ import '../widgets/module_widgets.dart';
 import '../widgets/phosphor_shim.dart';
 import '../widgets/stat_tile.dart';
 import 'deep_stats_forms.dart';
+import '../widgets/module_charts.dart';
 
 /// Deep analytics screen covering care adherence, activity, costs, medication
 /// adherence, vaccination coverage, and weekday completion trends.
@@ -465,18 +466,15 @@ class _DeepStatsScreenState extends State<DeepStatsScreen> {
                     'No completed care logs in the last $_windowDays days.',
                     style: textTheme.bodyMedium?.copyWith(color: mutedColor),
                   )
-                : Column(
-                    children: [
+                : ModuleBarChart(
+                    bars: [
                       for (var day = DateTime.monday;
                           day <= DateTime.sunday;
-                          day++) ...[
-                        if (day > DateTime.monday) const SizedBox(height: 10),
-                        ModuleProgress(
-                          label: _weekdayLabels[day - 1],
-                          ratio: (weekdayCounts[day] ?? 0) / maxWeekdayCount,
-                          valueText: '${weekdayCounts[day] ?? 0}',
+                          day++)
+                        (
+                          _weekdayLabels[day - 1],
+                          (weekdayCounts[day] ?? 0).toDouble(),
                         ),
-                      ],
                     ],
                   ),
           ),
