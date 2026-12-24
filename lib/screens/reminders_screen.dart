@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/logic/date_utils.dart';
 import '../domain/logic/quiet_hours.dart';
+import '../domain/logic/document_vault.dart';
 import '../domain/logic/reminder_digest.dart';
+import '../domain/logic/vaccination_forecaster.dart';
+import '../domain/models/vaccination.dart';
 import '../domain/models/reminder_preferences.dart';
 import '../state/pawlog_controller.dart';
 import '../theme/pawlog_colors.dart';
@@ -31,6 +34,17 @@ class RemindersScreen extends StatelessWidget {
       date: now,
     );
     final notificationsOn = controller.preferences.notificationsEnabled;
+    final vaccineForecasts = VaccinationForecaster.forecastAll(
+      controller.vetRecords.where((r) => r.isVaccine).toList(),
+      now: now,
+    );
+    final vaccineAlerts = prefs.vaccineAlertsEnabled
+        ? vaccineForecasts.where((f) => f.isActionable).length
+        : 0;
+    final documentAlerts = prefs.documentAlertsEnabled
+        ? DocumentVault.expiringSoon(controller.petDocuments, now).length +
+            DocumentVault.expired(controller.petDocuments, now).length
+        : 0;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textTheme = Theme.of(context).textTheme;
     final mutedColor = Theme.of(context).colorScheme.onSurfaceVariant;
@@ -161,6 +175,30 @@ class RemindersScreen extends StatelessWidget {
                     ),
             ),
           ],
+          const SizedBox(height: 16),
+          ModuleSection(
+            title: 'Health & document alerts',
+            icon: PhosphorIconsRegular.shieldCheck,
+            index: 2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _PreferenceRow(
+                  label: 'Vaccines due or overdue',
+                  value: prefs.vaccineAlertsEnabled
+                      ? '$vaccineAlerts'
+                      : 'Alerts off',
+                ),
+                const SizedBox(height: 8),
+                _PreferenceRow(
+                  label: 'Documents expiring or expired',
+                  value: prefs.documentAlertsEnabled
+                      ? '$documentAlerts'
+                      : 'Alerts off',
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 16),
           ModuleSection(
             title: 'Preferences',
