@@ -5,6 +5,7 @@ import '../models/care_type.dart';
 import '../models/pet_records.dart';
 import '../models/pet_sex.dart';
 import '../models/species.dart';
+import 'backup_care_codec.dart';
 import 'date_utils.dart';
 import 'validators.dart';
 
@@ -31,6 +32,7 @@ class PawLogBackup {
     required this.logs,
     required this.weights,
     required this.vetRecords,
+    this.care = const CareBackupData(),
   });
 
   final int schemaVersion;
@@ -41,12 +43,18 @@ class PawLogBackup {
   final List<CareLogRecord> logs;
   final List<WeightEntryRecord> weights;
   final List<VetRecord> vetRecords;
+
+  /// Care-expansion tables (backup schema v2; empty for v1 backups).
+  final CareBackupData care;
 }
 
 /// Versioned JSON encoder and strict validator/decoder for PawLog backups.
 abstract final class BackupSerializer {
   static const String appIdentifier = 'pawlog';
-  static const int currentSchemaVersion = 1;
+  static const int currentSchemaVersion = 2;
+
+  /// Oldest backup schema still accepted on import.
+  static const int minSupportedSchemaVersion = 1;
 
   static String encode(PawLogBackup backup) {
     final map = <String, Object?>{
@@ -58,6 +66,19 @@ abstract final class BackupSerializer {
         'weightUnit': backup.preferences.weightUnit.storageKey,
         'notificationsEnabled': backup.preferences.notificationsEnabled,
         'onboardingCompleted': backup.preferences.onboardingCompleted,
+        'digestEnabled': backup.preferences.digestEnabled,
+        'digestHour': backup.preferences.digestHour,
+        'digestMinute': backup.preferences.digestMinute,
+        'quietHoursEnabled': backup.preferences.quietHoursEnabled,
+        'quietStartHour': backup.preferences.quietStartHour,
+        'quietEndHour': backup.preferences.quietEndHour,
+        'overdueAlertsEnabled': backup.preferences.overdueAlertsEnabled,
+        'vaccineAlertsEnabled': backup.preferences.vaccineAlertsEnabled,
+        'documentAlertsEnabled': backup.preferences.documentAlertsEnabled,
+        'currencyCode': backup.preferences.currencyCode,
+        'monthlyBudget': backup.preferences.monthlyBudget,
+        'reduceMotion': backup.preferences.reduceMotion,
+        'largeText': backup.preferences.largeText,
       },
       'pets': backup.pets
           .map(
@@ -69,6 +90,7 @@ abstract final class BackupSerializer {
               'sex': p.sex.storageKey,
               'dateOfBirth': p.dateOfBirth?.toIso8601String(),
               'weightKg': p.weightKg,
+              'targetWeightKg': p.targetWeightKg,
               'microchip': p.microchip,
               'photoPath': p.photoPath,
               'notes': p.notes,
@@ -119,6 +141,7 @@ abstract final class BackupSerializer {
               'petId': w.petId,
               'recordedAt': w.recordedAt.toIso8601String(),
               'weightKg': w.weightKg,
+              'bodyConditionScore': w.bodyConditionScore,
               'notes': w.notes,
             },
           )
@@ -134,9 +157,13 @@ abstract final class BackupSerializer {
               'clinic': v.clinic,
               'notes': v.notes,
               'isVaccine': v.isVaccine,
+              'cost': v.cost,
+              'batchNumber': v.batchNumber,
+              'manufacturer': v.manufacturer,
             },
           )
           .toList(),
+      ...CareBackupCodec.encode(backup.care),
     };
     return const JsonEncoder.withIndent('  ').convert(map);
   }
@@ -167,9 +194,11 @@ abstract final class BackupSerializer {
     }
 
     final schemaVersion = decoded['schemaVersion'];
-    if (schemaVersion is! int || schemaVersion != currentSchemaVersion) {
+    if (schemaVersion is! int ||
+        schemaVersion < minSupportedSchemaVersion ||
+        schemaVersion > currentSchemaVersion) {
       errors.add(
-        'Unsupported schemaVersion: expected $currentSchemaVersion, got ${jsonEncode(schemaVersion)}.',
+        'Unsupported schemaVersion: expected $minSupportedSchemaVersion–$currentSchemaVersion, got ${jsonEncode(schemaVersion)}.',
       );
     }
 
@@ -201,11 +230,54 @@ abstract final class BackupSerializer {
         if (onboard != null && onboard is! bool) {
           errors.add('preferences.onboardingCompleted must be a boolean.');
         }
+        bool readBool(String key, bool fallback) {
+          final value = prefMap[key];
+          if (value == null) return fallback;
+          if (value is bool) return value;
+          errors.add('preferences.$key must be a boolean.');
+          return fallback;
+        }
+
+        int readHour(String key, int fallback) {
+          final value = prefMap[key];
+          if (value == null) return fallback;
+          if (value is int && value >= 0 && value <= 23) return value;
+          errors.add('preferences.$key must be an hour 0–23.');
+          return fallback;
+        }
+
+        final budgetRaw = prefMap['monthlyBudget'];
+        if (budgetRaw != null && budgetRaw is! num) {
+          errors.add('preferences.monthlyBudget must be a number or null.');
+        }
+        final currencyRaw = prefMap['currencyCode'];
+        if (currencyRaw != null && currencyRaw is! String) {
+          errors.add('preferences.currencyCode must be a string.');
+        }
         preferences = UserPreferences(
           themeMode: theme ?? AppThemeChoice.system,
           weightUnit: unit ?? WeightUnit.kg,
           notificationsEnabled: notif is bool ? notif : false,
           onboardingCompleted: onboard is bool ? onboard : false,
+          digestEnabled: readBool('digestEnabled', false),
+          digestHour: readHour('digestHour', 8),
+          digestMinute: () {
+            final value = prefMap['digestMinute'];
+            if (value == null) return 0;
+            if (value is int && value >= 0 && value <= 59) return value;
+            errors.add('preferences.digestMinute must be 0–59.');
+            return 0;
+          }(),
+          quietHoursEnabled: readBool('quietHoursEnabled', false),
+          quietStartHour: readHour('quietStartHour', 22),
+          quietEndHour: readHour('quietEndHour', 7),
+          overdueAlertsEnabled: readBool('overdueAlertsEnabled', true),
+          vaccineAlertsEnabled: readBool('vaccineAlertsEnabled', true),
+          documentAlertsEnabled: readBool('documentAlertsEnabled', true),
+          currencyCode: currencyRaw is String ? currencyRaw : 'INR',
+          monthlyBudget: budgetRaw is num ? budgetRaw.toDouble() : null,
+          reduceMotion: readBool('reduceMotion', false),
+          largeText: readBool('largeText', false),
         );
       }
     }
@@ -250,6 +322,13 @@ abstract final class BackupSerializer {
           errors,
           max: PawValidators.maxWeightKg,
         );
+        final targetWeightKg = _readOptionalPositiveDouble(
+          item,
+          'targetWeightKg',
+          'pets[$i]',
+          errors,
+          max: PawValidators.maxWeightKg,
+        );
         final breed = _readOptionalString(item, 'breed', 'pets[$i]', errors);
         final microchip =
             _readOptionalString(item, 'microchip', 'pets[$i]', errors);
@@ -279,6 +358,7 @@ abstract final class BackupSerializer {
               sex: sex,
               dateOfBirth: dob,
               weightKg: weightKg,
+              targetWeightKg: targetWeightKg,
               microchip: microchip,
               photoPath: photoPath,
               notes: notes,
@@ -486,6 +566,17 @@ abstract final class BackupSerializer {
           max: PawValidators.maxWeightKg,
         );
         final notes = _readOptionalString(item, 'notes', 'weights[$i]', errors);
+        final bcsRaw = item['bodyConditionScore'];
+        int? bodyConditionScore;
+        if (bcsRaw != null) {
+          if (bcsRaw is int && bcsRaw >= 1 && bcsRaw <= 9) {
+            bodyConditionScore = bcsRaw;
+          } else {
+            errors.add(
+              'weights[$i].bodyConditionScore must be an integer 1–9 or null.',
+            );
+          }
+        }
 
         if (id != null &&
             petId != null &&
@@ -497,6 +588,7 @@ abstract final class BackupSerializer {
               petId: petId,
               recordedAt: recordedAt,
               weightKg: weightKg,
+              bodyConditionScore: bodyConditionScore,
               notes: notes,
             ),
           );
@@ -548,6 +640,20 @@ abstract final class BackupSerializer {
         if (isVaccine is! bool) {
           errors.add('vetRecords[$i].isVaccine must be a boolean.');
         }
+        final cost = _readOptionalPositiveDouble(
+          item,
+          'cost',
+          'vetRecords[$i]',
+          errors,
+        );
+        final batchNumber =
+            _readOptionalString(item, 'batchNumber', 'vetRecords[$i]', errors);
+        final manufacturer = _readOptionalString(
+          item,
+          'manufacturer',
+          'vetRecords[$i]',
+          errors,
+        );
 
         if (id != null &&
             petId != null &&
@@ -564,11 +670,20 @@ abstract final class BackupSerializer {
               clinic: clinic,
               notes: notes,
               isVaccine: isVaccine,
+              cost: cost,
+              batchNumber: batchNumber,
+              manufacturer: manufacturer,
             ),
           );
         }
       }
     }
+
+    final care = CareBackupCodec.decode(
+      decoded,
+      petIds: petIds,
+      errors: errors,
+    );
 
     if (errors.isNotEmpty) {
       throw BackupValidationException(errors);
@@ -583,6 +698,7 @@ abstract final class BackupSerializer {
       logs: logs,
       weights: weights,
       vetRecords: vetRecords,
+      care: care,
     );
   }
 
