@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/logic/pet_query.dart';
+import '../domain/logic/saved_filter_logic.dart';
 import '../domain/models/species.dart';
 import '../state/pawlog_controller.dart';
 import '../widgets/animated_primitives.dart';
@@ -23,6 +24,8 @@ class PetsScreen extends StatefulWidget {
 class _PetsScreenState extends State<PetsScreen> {
   final _searchController = TextEditingController();
   PetFilter _filter = const PetFilter();
+  bool _onlyOverdue = false;
+  int? _appliedFilterId;
 
   @override
   void dispose() {
@@ -71,7 +74,10 @@ class _PetsScreenState extends State<PetsScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = PawLogScope.of(context);
-    final results = controller.queryPets(_filter);
+    var results = controller.queryPets(_filter);
+    if (_onlyOverdue) {
+      results = results.where((r) => r.overdueCount > 0).toList();
+    }
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -176,6 +182,42 @@ class _PetsScreenState extends State<PetsScreen> {
               ],
             ),
           ),
+          if (controller.savedFilters.isNotEmpty)
+            SizedBox(
+              height: 44,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                children: [
+                  for (final saved in controller.savedFilters)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        selected: _appliedFilterId == saved.id,
+                        showCheckmark: false,
+                        avatar: const PhosphorIcon(
+                          PhosphorIconsRegular.funnel,
+                          size: 16,
+                        ),
+                        label: Text(saved.name),
+                        onSelected: (selected) => setState(() {
+                          if (selected) {
+                            _appliedFilterId = saved.id;
+                            _filter = SavedFilterLogic.toPetFilter(saved);
+                            _onlyOverdue = saved.onlyOverdue;
+                            _searchController.text = saved.query;
+                          } else {
+                            _appliedFilterId = null;
+                            _filter = const PetFilter();
+                            _onlyOverdue = false;
+                            _searchController.clear();
+                          }
+                        }),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           if (_filter.showArchived)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
