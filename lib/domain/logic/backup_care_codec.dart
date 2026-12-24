@@ -291,7 +291,7 @@ abstract final class CareBackupCodec {
     required Set<int> petIds,
     required List<String> errors,
   }) {
-    return CareBackupData(
+    final data = CareBackupData(
 
       medicationPlans: _rows(root, 'medicationPlans', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
