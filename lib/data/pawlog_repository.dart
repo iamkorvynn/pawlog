@@ -20,6 +20,7 @@ class PetDraft {
     this.sex = PetSex.unknown,
     this.dateOfBirth,
     this.weightKg,
+    this.targetWeightKg,
     this.microchip,
     this.photoPath,
     this.notes,
@@ -32,6 +33,7 @@ class PetDraft {
   final PetSex sex;
   final DateTime? dateOfBirth;
   final double? weightKg;
+  final double? targetWeightKg;
   final String? microchip;
   final String? photoPath;
   final String? notes;
@@ -69,6 +71,9 @@ class VetRecordDraft {
     this.clinic,
     this.notes,
     this.isVaccine = false,
+    this.cost,
+    this.batchNumber,
+    this.manufacturer,
   });
 
   final int petId;
@@ -78,6 +83,9 @@ class VetRecordDraft {
   final String? clinic;
   final String? notes;
   final bool isVaccine;
+  final double? cost;
+  final String? batchNumber;
+  final String? manufacturer;
 }
 
 /// High-level repository wrapping [PawLogDatabase] with transactional care
@@ -169,6 +177,7 @@ class PawLogRepository {
                     : PawDateUtils.dateOnly(draft.dateOfBirth!),
               ),
               weightKg: Value(draft.weightKg),
+              targetWeightKg: Value(draft.targetWeightKg),
               microchip: Value(_nullIfBlank(draft.microchip)),
               photoPath: Value(_nullIfBlank(draft.photoPath)),
               notes: Value(_nullIfBlank(draft.notes)),
@@ -209,6 +218,7 @@ class PawLogRepository {
               : PawDateUtils.dateOnly(draft.dateOfBirth!),
         ),
         weightKg: Value(draft.weightKg),
+        targetWeightKg: Value(draft.targetWeightKg),
         microchip: Value(_nullIfBlank(draft.microchip)),
         photoPath: Value(_nullIfBlank(draft.photoPath)),
         notes: Value(_nullIfBlank(draft.notes)),
@@ -567,6 +577,7 @@ class PawLogRepository {
     required double weightKg,
     DateTime? recordedAt,
     String? notes,
+    int? bodyConditionScore,
   }) async {
     return db.transaction(() async {
       final id = await db.into(db.weightEntries).insert(
@@ -574,6 +585,7 @@ class PawLogRepository {
               petId: petId,
               recordedAt: PawDateUtils.dateOnly(recordedAt ?? _now),
               weightKg: weightKg,
+              bodyConditionScore: Value(bodyConditionScore),
               notes: Value(_nullIfBlank(notes)),
             ),
           );
@@ -629,6 +641,9 @@ class PawLogRepository {
             clinic: Value(_nullIfBlank(draft.clinic)),
             notes: Value(_nullIfBlank(draft.notes)),
             isVaccine: Value(draft.isVaccine),
+            cost: Value(draft.cost),
+            batchNumber: Value(_nullIfBlank(draft.batchNumber)),
+            manufacturer: Value(_nullIfBlank(draft.manufacturer)),
           ),
         );
   }
@@ -646,6 +661,9 @@ class PawLogRepository {
         clinic: Value(_nullIfBlank(draft.clinic)),
         notes: Value(_nullIfBlank(draft.notes)),
         isVaccine: Value(draft.isVaccine),
+        cost: Value(draft.cost),
+        batchNumber: Value(_nullIfBlank(draft.batchNumber)),
+        manufacturer: Value(_nullIfBlank(draft.manufacturer)),
       ),
     );
   }
@@ -666,15 +684,33 @@ class PawLogRepository {
 
   Future<void> updateSettings(UserPreferences prefs) async {
     await db.into(db.appSettings).insert(
-          AppSettingsCompanion.insert(
-            id: const Value(1),
-            themeMode: Value(prefs.themeMode.storageKey),
-            weightUnit: Value(prefs.weightUnit.storageKey),
-            notificationsEnabled: Value(prefs.notificationsEnabled),
-            onboardingCompleted: Value(prefs.onboardingCompleted),
-          ),
+          settingsCompanion(prefs),
           mode: InsertMode.insertOrReplace,
         );
+  }
+
+  /// Full settings row companion for [prefs] (shared with backup import).
+  static AppSettingsCompanion settingsCompanion(UserPreferences prefs) {
+    return AppSettingsCompanion.insert(
+      id: const Value(1),
+      themeMode: Value(prefs.themeMode.storageKey),
+      weightUnit: Value(prefs.weightUnit.storageKey),
+      notificationsEnabled: Value(prefs.notificationsEnabled),
+      onboardingCompleted: Value(prefs.onboardingCompleted),
+      digestEnabled: Value(prefs.digestEnabled),
+      digestHour: Value(prefs.digestHour),
+      digestMinute: Value(prefs.digestMinute),
+      quietHoursEnabled: Value(prefs.quietHoursEnabled),
+      quietStartHour: Value(prefs.quietStartHour),
+      quietEndHour: Value(prefs.quietEndHour),
+      overdueAlertsEnabled: Value(prefs.overdueAlertsEnabled),
+      vaccineAlertsEnabled: Value(prefs.vaccineAlertsEnabled),
+      documentAlertsEnabled: Value(prefs.documentAlertsEnabled),
+      currencyCode: Value(prefs.currencyCode),
+      monthlyBudget: Value(prefs.monthlyBudget),
+      reduceMotion: Value(prefs.reduceMotion),
+      largeText: Value(prefs.largeText),
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -818,6 +854,24 @@ class PawLogRepository {
   }
 
   Future<void> _clearAllRecordsInsideTransaction() async {
+    await db.delete(db.medicationDoses).go();
+    await db.delete(db.medicationPlans).go();
+    await db.delete(db.mealLogs).go();
+    await db.delete(db.feedingPlans).go();
+    await db.delete(db.walkLogs).go();
+    await db.delete(db.walkGoals).go();
+    await db.delete(db.groomingLogs).go();
+    await db.delete(db.groomingPlans).go();
+    await db.delete(db.vetAppointments).go();
+    await db.delete(db.costEntries).go();
+    await db.delete(db.symptomEntries).go();
+    await db.delete(db.trainingEntries).go();
+    await db.delete(db.trainingGoals).go();
+    await db.delete(db.petDocuments).go();
+    await db.delete(db.savedFilters).go();
+    await db.delete(db.photoEntries).go();
+    await db.delete(db.weightGoals).go();
+    await db.delete(db.bodyConditionEntries).go();
     await db.delete(db.careLogs).go();
     await db.delete(db.careSchedules).go();
     await db.delete(db.weightEntries).go();
@@ -842,6 +896,7 @@ class PawLogRepository {
         sex: PetSex.fromStorageKey(row.sex),
         dateOfBirth: row.dateOfBirth,
         weightKg: row.weightKg,
+        targetWeightKg: row.targetWeightKg,
         microchip: row.microchip,
         photoPath: row.photoPath,
         notes: row.notes,
@@ -882,6 +937,7 @@ class PawLogRepository {
         petId: row.petId,
         recordedAt: row.recordedAt,
         weightKg: row.weightKg,
+        bodyConditionScore: row.bodyConditionScore,
         notes: row.notes,
       );
 
@@ -894,6 +950,9 @@ class PawLogRepository {
         clinic: row.clinic,
         notes: row.notes,
         isVaccine: row.isVaccine,
+        cost: row.cost,
+        batchNumber: row.batchNumber,
+        manufacturer: row.manufacturer,
       );
 
   UserPreferences _mapSettings(AppSetting row) => UserPreferences(
@@ -901,5 +960,18 @@ class PawLogRepository {
         weightUnit: WeightUnit.fromStorageKey(row.weightUnit),
         notificationsEnabled: row.notificationsEnabled,
         onboardingCompleted: row.onboardingCompleted,
+        digestEnabled: row.digestEnabled,
+        digestHour: row.digestHour,
+        digestMinute: row.digestMinute,
+        quietHoursEnabled: row.quietHoursEnabled,
+        quietStartHour: row.quietStartHour,
+        quietEndHour: row.quietEndHour,
+        overdueAlertsEnabled: row.overdueAlertsEnabled,
+        vaccineAlertsEnabled: row.vaccineAlertsEnabled,
+        documentAlertsEnabled: row.documentAlertsEnabled,
+        currencyCode: row.currencyCode,
+        monthlyBudget: row.monthlyBudget,
+        reduceMotion: row.reduceMotion,
+        largeText: row.largeText,
       );
 }
