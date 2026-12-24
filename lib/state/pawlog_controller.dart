@@ -417,12 +417,14 @@ class PawLogController extends ChangeNotifier {
     required double weightKg,
     DateTime? recordedAt,
     String? notes,
+    int? bodyConditionScore,
   }) =>
       repository.addWeightEntry(
         petId: petId,
         weightKg: weightKg,
         recordedAt: recordedAt,
         notes: notes,
+        bodyConditionScore: bodyConditionScore,
       );
 
   Future<void> deleteWeightEntry(int entryId) =>

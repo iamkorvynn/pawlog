@@ -259,6 +259,7 @@ class _AddWeightSheetState extends State<_AddWeightSheet> {
   final _weightController = TextEditingController();
   final _notesController = TextEditingController();
   DateTime _recordedAt = PawDateUtils.dateOnly(DateTime.now());
+  int? _bodyConditionScore;
   String? _weightError;
   int _shakeCount = 0;
   bool _saving = false;
@@ -300,6 +301,7 @@ class _AddWeightSheetState extends State<_AddWeightSheet> {
       weightKg: kg,
       recordedAt: _recordedAt,
       notes: _notesController.text,
+      bodyConditionScore: _bodyConditionScore,
     );
     if (!mounted) return;
     Navigator.of(context).pop();
@@ -359,6 +361,28 @@ class _AddWeightSheetState extends State<_AddWeightSheet> {
                 ],
               ),
               const SizedBox(height: 12),
+              DropdownButtonFormField<int?>(
+                initialValue: _bodyConditionScore,
+                decoration: const InputDecoration(
+                  labelText: 'Body condition (1–9, optional)',
+                ),
+                items: [
+                  const DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text('Not recorded'),
+                  ),
+                  for (var score = 1; score <= 9; score++)
+                    DropdownMenuItem<int?>(
+                      value: score,
+                      child: Text(
+                        '$score — ${score <= 3 ? 'Underweight' : score <= 5 ? 'Ideal' : score <= 7 ? 'Overweight' : 'Obese'}',
+                      ),
+                    ),
+                ],
+                onChanged: (value) =>
+                    setState(() => _bodyConditionScore = value),
+              ),
+              const SizedBox(height: 12),
               TextField(
                 controller: _notesController,
                 decoration: const InputDecoration(
@@ -408,6 +432,9 @@ class _VetRecordSheetState extends State<_VetRecordSheet> {
   late TextEditingController _titleController;
   late TextEditingController _clinicController;
   late TextEditingController _notesController;
+  late TextEditingController _costController;
+  late TextEditingController _batchController;
+  late TextEditingController _manufacturerController;
   late DateTime _date;
   DateTime? _nextDueDate;
   late bool _isVaccine;
@@ -424,6 +451,11 @@ class _VetRecordSheetState extends State<_VetRecordSheet> {
     _titleController = TextEditingController(text: e?.title ?? '');
     _clinicController = TextEditingController(text: e?.clinic ?? '');
     _notesController = TextEditingController(text: e?.notes ?? '');
+    _costController =
+        TextEditingController(text: e?.cost?.toStringAsFixed(0) ?? '');
+    _batchController = TextEditingController(text: e?.batchNumber ?? '');
+    _manufacturerController =
+        TextEditingController(text: e?.manufacturer ?? '');
     _date = PawDateUtils.dateOnly(e?.date ?? DateTime.now());
     _nextDueDate =
         e?.nextDueDate == null ? null : PawDateUtils.dateOnly(e!.nextDueDate!);
@@ -435,6 +467,9 @@ class _VetRecordSheetState extends State<_VetRecordSheet> {
     _titleController.dispose();
     _clinicController.dispose();
     _notesController.dispose();
+    _costController.dispose();
+    _batchController.dispose();
+    _manufacturerController.dispose();
     super.dispose();
   }
 
@@ -496,6 +531,9 @@ class _VetRecordSheetState extends State<_VetRecordSheet> {
       clinic: _clinicController.text,
       notes: _notesController.text,
       isVaccine: _isVaccine,
+      cost: double.tryParse(_costController.text.trim()),
+      batchNumber: _batchController.text,
+      manufacturer: _manufacturerController.text,
     );
     if (widget.existing == null) {
       await controller.createVetRecord(draft);
@@ -626,6 +664,37 @@ class _VetRecordSheetState extends State<_VetRecordSheet> {
                   ),
                 ),
               ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _costController,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                        labelText: 'Cost (optional)',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: _batchController,
+                      decoration: const InputDecoration(
+                        labelText: 'Batch no. (optional)',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _manufacturerController,
+                decoration: const InputDecoration(
+                  labelText: 'Manufacturer (optional)',
+                ),
+              ),
               const SizedBox(height: 12),
               TextField(
                 controller: _notesController,
