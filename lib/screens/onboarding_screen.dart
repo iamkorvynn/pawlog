@@ -36,7 +36,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     (
       title: 'Health, in one place',
       body:
-          'Track weight trends, vet visits, and vaccine due dates so your care history is always ready.',
+          'Track weight and body condition, medication doses, meals, walks, '
+          'training, documents, and costs from the care hub — all offline.',
       eyebrow: 'WELLNESS',
     ),
   ];
