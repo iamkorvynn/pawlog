@@ -52,6 +52,13 @@ class _CareHubScreenState extends State<CareHubScreen> {
     final selectedPet =
         selectedId == null ? null : controller.petById(selectedId);
 
+    if (!controller.isLoaded) {
+      return const ModuleScaffold(
+        title: 'Care hub',
+        body: ModuleLoading(),
+      );
+    }
+
     return ModuleScaffold(
       title: 'Care hub',
       body: ListView(
