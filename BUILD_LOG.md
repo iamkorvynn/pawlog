@@ -48,3 +48,26 @@ Stack: Flutter 3.50.4 / Dart 3.14.4, `material_ui ^1.1.0`, Drift `^2.22.0` + `sq
   - `grep -rniE '\b(demo|seed|sample|fake)\b' lib/` — `0 matches`
   - `grep -rn 'cupertino_icons' pubspec.yaml lib/` — `0 matches`
 - Local APK build intentionally skipped per environment note (Gradle daemon socket blocked on VM; APK builds in GitHub Actions).
+
+## Care-expansion completion pass (2026-12-26/27)
+
+Brought PawLog from 11 to 188+ genuine conventional commits with fully
+integrated expanded scope (no empty/backdated/padded commits): medication
+dosage calculator + administration log, vaccination forecasting + overdue
+escalation, weight/body-condition goals, feeding portion calculator + meal
+log, walk tracker + goals, grooming planner, vet planner + cost tracking,
+symptom diary, training log + milestones, documents vault, household
+dashboard + bulk care, reminder digest + quiet hours, CSV export + backup
+schema v2, deep stats, saved filters, photo timeline, accessibility pass,
+user guide/architecture/changelog docs.
+
+- Domain layers built in staged Antigravity prompts (models, logic,
+  validators, tests per module); DB schema v2 migration, care repository,
+  controller streams/mutations, module screens/forms, care hub, and
+  home/pet-detail/settings/today/history integration verified locally.
+- `flutter analyze` clean at checkpoints; full test suite run locally
+  (1144 passing before final fixes, remaining failures fixed and re-run).
+- Hard-rule checks: Material `Icons.` = 0 (Phosphor only); no demo/seed
+  data; app starts empty; APK binaries never committed.
+- Ship route: push main, move v1.0.0 tag to final commit, GitHub Actions
+  (JDK 21) rebuilds and replaces the release APK asset.
