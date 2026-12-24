@@ -52,6 +52,11 @@ class ExportOptionsForm extends StatelessWidget {
                           includeMeals: false,
                           includeWalks: false,
                           includeCosts: false,
+                          includeGrooming: false,
+                          includeTraining: false,
+                          includeSymptoms: false,
+                          includeDocuments: false,
+                          includeVetAppointments: false,
                         )
                       : const ExportOptions(),
                 ),
@@ -121,6 +126,46 @@ class ExportOptionsForm extends StatelessWidget {
             value: value.includeCosts,
             onChanged: (checked) =>
                 onChanged(value.copyWith(includeCosts: checked)),
+          ),
+          const Divider(),
+          _TableCheckboxTile(
+            title: 'Grooming sessions',
+            subtitle: 'Services, groomers, costs, and next due dates',
+            value: value.includeGrooming,
+            onChanged: (checked) =>
+                onChanged(value.copyWith(includeGrooming: checked)),
+          ),
+          const Divider(),
+          _TableCheckboxTile(
+            title: 'Training sessions',
+            subtitle: 'Skills, duration, success rates, and milestones',
+            value: value.includeTraining,
+            onChanged: (checked) =>
+                onChanged(value.copyWith(includeTraining: checked)),
+          ),
+          const Divider(),
+          _TableCheckboxTile(
+            title: 'Health diary',
+            subtitle: 'Symptoms, severity, appetite, and energy',
+            value: value.includeSymptoms,
+            onChanged: (checked) =>
+                onChanged(value.copyWith(includeSymptoms: checked)),
+          ),
+          const Divider(),
+          _TableCheckboxTile(
+            title: 'Documents',
+            subtitle: 'Certificates, insurance, and expiry dates',
+            value: value.includeDocuments,
+            onChanged: (checked) =>
+                onChanged(value.copyWith(includeDocuments: checked)),
+          ),
+          const Divider(),
+          _TableCheckboxTile(
+            title: 'Vet appointments',
+            subtitle: 'Planned visits, clinics, and estimated costs',
+            value: value.includeVetAppointments,
+            onChanged: (checked) =>
+                onChanged(value.copyWith(includeVetAppointments: checked)),
           ),
         ],
       ),

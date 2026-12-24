@@ -128,6 +128,53 @@ class _ExportScreenState extends State<ExportScreen> {
       buildCsv: () =>
           CsvExporter.costsCsv(controller.costEntries, petNameById),
     );
+    add(
+      include: _options.includeGrooming,
+      table: 'grooming',
+      title: 'Grooming sessions',
+      icon: PhosphorIconsRegular.scissors,
+      rowCount: controller.groomingLogs.length,
+      buildCsv: () =>
+          CsvExporter.groomingCsv(controller.groomingLogs, petNameById),
+    );
+    add(
+      include: _options.includeTraining,
+      table: 'training',
+      title: 'Training sessions',
+      icon: PhosphorIconsRegular.trophy,
+      rowCount: controller.trainingEntries.length,
+      buildCsv: () =>
+          CsvExporter.trainingCsv(controller.trainingEntries, petNameById),
+    );
+    add(
+      include: _options.includeSymptoms,
+      table: 'health-diary',
+      title: 'Health diary',
+      icon: PhosphorIconsRegular.heartbeat,
+      rowCount: controller.symptomEntries.length,
+      buildCsv: () =>
+          CsvExporter.symptomsCsv(controller.symptomEntries, petNameById),
+    );
+    add(
+      include: _options.includeDocuments,
+      table: 'documents',
+      title: 'Documents',
+      icon: PhosphorIconsRegular.identificationCard,
+      rowCount: controller.petDocuments.length,
+      buildCsv: () =>
+          CsvExporter.documentsCsv(controller.petDocuments, petNameById),
+    );
+    add(
+      include: _options.includeVetAppointments,
+      table: 'vet-appointments',
+      title: 'Vet appointments',
+      icon: PhosphorIconsRegular.calendarPlus,
+      rowCount: controller.vetAppointments.length,
+      buildCsv: () => CsvExporter.vetAppointmentsCsv(
+        controller.vetAppointments,
+        petNameById,
+      ),
+    );
 
     return entries;
   }

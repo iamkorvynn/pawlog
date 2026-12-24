@@ -99,6 +99,7 @@ class ExportOptions {
     this.includeMeals = true,
     this.includeWalks = true,
     this.includeCosts = true,
+    this.includeGrooming = true,
   });
 
   final bool includePets;
@@ -109,6 +110,11 @@ class ExportOptions {
   final bool includeMeals;
   final bool includeWalks;
   final bool includeCosts;
+  final bool includeGrooming;
+  final bool includeTraining;
+  final bool includeSymptoms;
+  final bool includeDocuments;
+  final bool includeVetAppointments;
 
   /// Number of export tables currently enabled.
   int get selectedCount {
@@ -121,6 +127,11 @@ class ExportOptions {
     if (includeMeals) count++;
     if (includeWalks) count++;
     if (includeCosts) count++;
+    if (includeGrooming) count++;
+    if (includeTraining) count++;
+    if (includeSymptoms) count++;
+    if (includeDocuments) count++;
+    if (includeVetAppointments) count++;
     return count;
   }
 
@@ -133,6 +144,11 @@ class ExportOptions {
     bool? includeMeals,
     bool? includeWalks,
     bool? includeCosts,
+    bool? includeGrooming,
+    bool? includeTraining,
+    bool? includeSymptoms,
+    bool? includeDocuments,
+    bool? includeVetAppointments,
   }) {
     return ExportOptions(
       includePets: includePets ?? this.includePets,
@@ -143,6 +159,12 @@ class ExportOptions {
       includeMeals: includeMeals ?? this.includeMeals,
       includeWalks: includeWalks ?? this.includeWalks,
       includeCosts: includeCosts ?? this.includeCosts,
+      includeGrooming: includeGrooming ?? this.includeGrooming,
+      includeTraining: includeTraining ?? this.includeTraining,
+      includeSymptoms: includeSymptoms ?? this.includeSymptoms,
+      includeDocuments: includeDocuments ?? this.includeDocuments,
+      includeVetAppointments:
+          includeVetAppointments ?? this.includeVetAppointments,
     );
   }
 }
