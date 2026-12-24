@@ -13,6 +13,7 @@ import '../widgets/phosphor_shim.dart';
 import '../widgets/stat_tile.dart';
 import 'add_edit_pet_screen.dart';
 import 'pet_detail_screen.dart';
+import 'deep_stats_screen.dart';
 
 /// History & Stats screen: completion counters, streak, per-care-type
 /// breakdown bars, weight overview, and undoable care timeline.
@@ -43,7 +44,21 @@ class _HistoryStatsScreenState extends State<HistoryStatsScreen> {
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('History & stats')),
+      appBar: AppBar(
+        title: const Text('History & stats'),
+        actions: [
+          IconButton(
+            tooltip: 'Deep stats',
+            icon: const PhosphorIcon(
+              PhosphorIconsRegular.chartLineUp,
+              size: 22,
+            ),
+            onPressed: () => Navigator.of(context).push(
+              PawPageRoute(builder: (_) => const DeepStatsScreen()),
+            ),
+          ),
+        ],
+      ),
       body: controller.logs.isEmpty && controller.pets.isEmpty
           ? EmptyState(
               title: 'No history yet',
