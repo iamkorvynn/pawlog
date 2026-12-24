@@ -140,3 +140,32 @@ Scale: display 32/40 Bricolage 700, headline 24/32 Bricolage 600, title
   snooze, skip, completion advances schedule and writes care log (undoable).
 - Weight measurements with trend; vet/vaccine records with next-due dates.
 - JSON export/import with strict validation; clear-all.
+
+## 9. Care expansion (v1.0.0 completion pass)
+
+The shipped v1.0.0 scope is expanded with integrated care modules, all using
+the locked palette/type, Phosphor-only iconography, staggered entrances,
+animated counters/rings/charts, and empty states with one clear action.
+Every module starts empty and stores only user-entered data locally.
+
+Modules: medication dosage calculator + administration log; vaccination
+forecasting with overdue escalation; weight/body-condition trends with goal
+tracking; feeding portion calculator + meal log; walk/exercise tracker with
+distance/duration goals; grooming planner; vet visit planner with cost
+tracking; symptom/health diary; behaviour/training log with milestones; pet
+documents vault; multi-pet household dashboard with bulk care actions;
+reminder digest with quiet hours; CSV export and versioned backup; deep
+stats (adherence, costs, activity); saved search filters; photo timeline;
+accessibility pass (semantics, touch targets, reduced motion).
+
+Navigation: a "Care hub" reachable from Home and from each pet's detail
+screen lists every module; per-pet modules open scoped to that pet, while
+household/stats/digest modules open across all active pets. Forms use
+bottom sheets with inline validation; destructive actions confirm and offer
+undo where the data model supports it. Calculators always show their inputs
+and a plain-language result, and never present veterinary advice — wording
+directs the owner to check with their vet for medical decisions.
+
+Data: schema migrations add dedicated tables per module (no generic blob
+store), foreign keys cascade from pets, and backup schema v2 carries the new
+tables while v1 backups remain importable.
