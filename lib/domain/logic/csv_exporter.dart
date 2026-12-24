@@ -1,4 +1,8 @@
 import '../models/feeding.dart';
+import '../models/grooming.dart';
+import '../models/health_diary.dart';
+import '../models/pet_document.dart';
+import '../models/training.dart';
 import '../models/medication.dart';
 import '../models/pet_records.dart';
 import '../models/vet_visit.dart';
@@ -303,6 +307,206 @@ abstract final class CsvExporter {
           cost.category,
           CsvWriter.formatNumber(cost.amount),
           cost.notes,
+        ],
+    ];
+    return CsvWriter.document(headers: headers, rows: rows);
+  }
+
+  /// Exports [logs] sorted chronologically by `groomedAt`, then by ID.
+  static String groomingCsv(
+    List<GroomingLogRecord> logs,
+    Map<int, String> petNameById,
+  ) {
+    const headers = [
+      'ID',
+      'Pet',
+      'Groomed At',
+      'Service',
+      'Cost',
+      'Groomer',
+      'Next Due',
+      'Notes',
+    ];
+    final sorted = List<GroomingLogRecord>.of(logs)
+      ..sort((a, b) {
+        final byDate = a.groomedAt.compareTo(b.groomedAt);
+        if (byDate != 0) return byDate;
+        return a.id.compareTo(b.id);
+      });
+    final rows = [
+      for (final log in sorted)
+        <Object?>[
+          log.id,
+          _lookupName(petNameById, log.petId),
+          CsvWriter.formatDate(log.groomedAt),
+          log.service.label,
+          CsvWriter.formatNumber(log.cost),
+          log.groomerName,
+          CsvWriter.formatDate(log.nextDueAt),
+          log.notes,
+        ],
+    ];
+    return CsvWriter.document(headers: headers, rows: rows);
+  }
+
+  /// Exports [entries] sorted chronologically by `trainedAt`, then by ID.
+  static String trainingCsv(
+    List<TrainingEntryRecord> entries,
+    Map<int, String> petNameById,
+  ) {
+    const headers = [
+      'ID',
+      'Pet',
+      'Trained At',
+      'Skill',
+      'Category',
+      'Duration (minutes)',
+      'Success Rate (%)',
+      'Milestone',
+      'Notes',
+    ];
+    final sorted = List<TrainingEntryRecord>.of(entries)
+      ..sort((a, b) {
+        final byDate = a.trainedAt.compareTo(b.trainedAt);
+        if (byDate != 0) return byDate;
+        return a.id.compareTo(b.id);
+      });
+    final rows = [
+      for (final entry in sorted)
+        <Object?>[
+          entry.id,
+          _lookupName(petNameById, entry.petId),
+          CsvWriter.formatDate(entry.trainedAt),
+          entry.skill,
+          entry.category.label,
+          entry.durationMinutes,
+          CsvWriter.formatNumber(entry.successRate * 100),
+          CsvWriter.boolText(entry.isMilestone),
+          entry.notes,
+        ],
+    ];
+    return CsvWriter.document(headers: headers, rows: rows);
+  }
+
+  /// Exports [entries] sorted chronologically by `observedAt`, then by ID.
+  static String symptomsCsv(
+    List<SymptomEntryRecord> entries,
+    Map<int, String> petNameById,
+  ) {
+    const headers = [
+      'ID',
+      'Pet',
+      'Observed At',
+      'Symptom',
+      'Severity',
+      'Appetite',
+      'Energy',
+      'Temperature (C)',
+      'Vet Contacted',
+      'Notes',
+    ];
+    final sorted = List<SymptomEntryRecord>.of(entries)
+      ..sort((a, b) {
+        final byDate = a.observedAt.compareTo(b.observedAt);
+        if (byDate != 0) return byDate;
+        return a.id.compareTo(b.id);
+      });
+    final rows = [
+      for (final entry in sorted)
+        <Object?>[
+          entry.id,
+          _lookupName(petNameById, entry.petId),
+          CsvWriter.formatDateTime(entry.observedAt),
+          entry.symptom.label,
+          entry.severity.label,
+          entry.appetite.label,
+          entry.energy.label,
+          CsvWriter.formatNumber(entry.temperatureC),
+          CsvWriter.boolText(entry.vetContacted),
+          entry.notes,
+        ],
+    ];
+    return CsvWriter.document(headers: headers, rows: rows);
+  }
+
+  /// Exports [docs] sorted by title, then by ID.
+  static String documentsCsv(
+    List<PetDocumentRecord> docs,
+    Map<int, String> petNameById,
+  ) {
+    const headers = [
+      'ID',
+      'Pet',
+      'Title',
+      'Category',
+      'Issued At',
+      'Expires At',
+      'Reference Number',
+      'Issuer',
+      'Notes',
+    ];
+    final sorted = List<PetDocumentRecord>.of(docs)
+      ..sort((a, b) {
+        final byTitle =
+            a.title.toLowerCase().compareTo(b.title.toLowerCase());
+        if (byTitle != 0) return byTitle;
+        return a.id.compareTo(b.id);
+      });
+    final rows = [
+      for (final doc in sorted)
+        <Object?>[
+          doc.id,
+          _lookupName(petNameById, doc.petId),
+          doc.title,
+          doc.category.label,
+          CsvWriter.formatDate(doc.issuedAt),
+          CsvWriter.formatDate(doc.expiresAt),
+          doc.referenceNumber,
+          doc.issuer,
+          doc.notes,
+        ],
+    ];
+    return CsvWriter.document(headers: headers, rows: rows);
+  }
+
+  /// Exports [appointments] sorted by `scheduledAt`, then by ID.
+  static String vetAppointmentsCsv(
+    List<VetAppointmentRecord> appointments,
+    Map<int, String> petNameById,
+  ) {
+    const headers = [
+      'ID',
+      'Pet',
+      'Title',
+      'Visit Type',
+      'Scheduled At',
+      'Clinic',
+      'Vet',
+      'Estimated Cost',
+      'Actual Cost',
+      'Status',
+      'Notes',
+    ];
+    final sorted = List<VetAppointmentRecord>.of(appointments)
+      ..sort((a, b) {
+        final byDate = a.scheduledAt.compareTo(b.scheduledAt);
+        if (byDate != 0) return byDate;
+        return a.id.compareTo(b.id);
+      });
+    final rows = [
+      for (final appt in sorted)
+        <Object?>[
+          appt.id,
+          _lookupName(petNameById, appt.petId),
+          appt.title,
+          appt.visitType.label,
+          CsvWriter.formatDateTime(appt.scheduledAt),
+          appt.clinic,
+          appt.vetName,
+          CsvWriter.formatNumber(appt.estimatedCost),
+          CsvWriter.formatNumber(appt.actualCost),
+          appt.status.label,
+          appt.notes,
         ],
     ];
     return CsvWriter.document(headers: headers, rows: rows);
