@@ -456,6 +456,42 @@ class PawLogController extends ChangeNotifier {
   Future<void> clearAllData({bool resetOnboarding = false}) =>
       repository.clearAllData(resetOnboarding: resetOnboarding);
 
+  // ---------------------------------------------------------------------------
+  // Care-expansion mutations
+  // ---------------------------------------------------------------------------
+
+  Future<int> createMedicationPlan(MedicationPlanRecord plan) =>
+      care.createMedicationPlan(plan);
+  Future<void> updateMedicationPlan(MedicationPlanRecord plan) =>
+      care.updateMedicationPlan(plan);
+  Future<void> deleteMedicationPlan(int id) => care.deleteMedicationPlan(id);
+  Future<int> logMedicationDose(MedicationDoseRecord dose) =>
+      care.logMedicationDose(dose);
+  Future<void> deleteMedicationDose(int id) => care.deleteMedicationDose(id);
+
+  Future<int> createFeedingPlan(FeedingPlanRecord plan) =>
+      care.createFeedingPlan(plan);
+  Future<void> updateFeedingPlan(FeedingPlanRecord plan) =>
+      care.updateFeedingPlan(plan);
+  Future<void> deleteFeedingPlan(int id) => care.deleteFeedingPlan(id);
+  Future<int> logMeal(MealLogRecord meal) => care.logMeal(meal);
+  Future<void> deleteMealLog(int id) => care.deleteMealLog(id);
+
+  Future<int> createWalkGoal(WalkGoalRecord goal) => care.createWalkGoal(goal);
+  Future<void> updateWalkGoal(WalkGoalRecord goal) => care.updateWalkGoal(goal);
+  Future<void> deleteWalkGoal(int id) => care.deleteWalkGoal(id);
+  Future<int> logWalk(WalkLogRecord walk) => care.logWalk(walk);
+  Future<void> deleteWalkLog(int id) => care.deleteWalkLog(id);
+
+  Future<int> createGroomingPlan(GroomingPlanRecord plan) =>
+      care.createGroomingPlan(plan);
+  Future<void> updateGroomingPlan(GroomingPlanRecord plan) =>
+      care.updateGroomingPlan(plan);
+  Future<void> deleteGroomingPlan(int id) => care.deleteGroomingPlan(id);
+  Future<int> logGrooming(GroomingLogRecord log, {int? planId}) =>
+      care.logGrooming(log, planId: planId);
+  Future<void> deleteGroomingLog(int id) => care.deleteGroomingLog(id);
+
   @override
   void dispose() {
     for (final sub in _subscriptions) {
