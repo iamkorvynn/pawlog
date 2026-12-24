@@ -95,6 +95,104 @@ class VetRecords extends Table {
   BoolColumn get isVaccine => boolean().withDefault(const Constant(false))();
 }
 
+/// Medication plans with weight-based dosing parameters.
+@TableIndex(name: 'idx_med_plans_pet_id', columns: {#petId})
+class MedicationPlans extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text().withLength(min: 1, max: 100)();
+  RealColumn get doseMgPerKg => real()();
+  RealColumn get concentrationMgPerMl => real().nullable()();
+  RealColumn get tabletStrengthMg => real().nullable()();
+  IntColumn get frequencyHours => integer()();
+  DateTimeColumn get startDate => dateTime()();
+  DateTimeColumn get endDate => dateTime().nullable()();
+  TextColumn get instructions => text().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Individual medication administrations (given, missed, or skipped).
+@TableIndex(name: 'idx_med_doses_pet_id', columns: {#petId})
+@TableIndex(name: 'idx_med_doses_plan_id', columns: {#planId})
+@TableIndex(name: 'idx_med_doses_given_at', columns: {#givenAt})
+class MedicationDoses extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get planId => integer()
+      .references(MedicationPlans, #id, onDelete: KeyAction.cascade)();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get givenAt => dateTime()();
+  RealColumn get doseMg => real()();
+  RealColumn get volumeMl => real().nullable()();
+  TextColumn get status => text().withDefault(const Constant('given'))();
+  TextColumn get notes => text().nullable()();
+}
+
+/// Feeding plans driving portion calculations.
+@TableIndex(name: 'idx_feeding_plans_pet_id', columns: {#petId})
+class FeedingPlans extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  IntColumn get mealsPerDay => integer().withDefault(const Constant(2))();
+  TextColumn get foodName => text().nullable()();
+  RealColumn get kcalPer100g => real().nullable()();
+  TextColumn get activityLevel =>
+      text().withDefault(const Constant('moderate'))();
+  TextColumn get lifeStage => text().withDefault(const Constant('adult'))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Logged meals with portion and energy density.
+@TableIndex(name: 'idx_meal_logs_pet_id', columns: {#petId})
+@TableIndex(name: 'idx_meal_logs_fed_at', columns: {#fedAt})
+class MealLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get fedAt => dateTime()();
+  TextColumn get foodName => text().withLength(min: 1, max: 100)();
+  RealColumn get grams => real()();
+  RealColumn get kcalPer100g => real().nullable()();
+  TextColumn get mealType => text().withDefault(const Constant('other'))();
+  TextColumn get notes => text().nullable()();
+}
+
+/// Weekly walk distance/duration goals per pet.
+@TableIndex(name: 'idx_walk_goals_pet_id', columns: {#petId})
+class WalkGoals extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  RealColumn get weeklyDistanceKm => real()();
+  IntColumn get weeklyMinutes => integer()();
+  IntColumn get dailyWalks => integer().withDefault(const Constant(1))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Logged walks and exercise sessions.
+@TableIndex(name: 'idx_walk_logs_pet_id', columns: {#petId})
+@TableIndex(name: 'idx_walk_logs_started_at', columns: {#startedAt})
+class WalkLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get startedAt => dateTime()();
+  IntColumn get durationMinutes => integer()();
+  RealColumn get distanceKm => real()();
+  TextColumn get intensity =>
+      text().withDefault(const Constant('moderate'))();
+  TextColumn get routeNotes => text().nullable()();
+  TextColumn get notes => text().nullable()();
+}
+
 /// Singleton user preferences row (id = 1).
 class AppSettings extends Table {
   IntColumn get id => integer()();
