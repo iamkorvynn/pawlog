@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../domain/logic/backup_serializer.dart';
+import 'care_repository.dart';
 import '../domain/logic/date_utils.dart';
 import '../domain/logic/schedule_calculator.dart';
 import '../domain/models/app_preferences.dart';
@@ -280,6 +281,7 @@ class PawLogRepository {
                 sex: Value(p.sex.storageKey),
                 dateOfBirth: Value(p.dateOfBirth),
                 weightKg: Value(p.weightKg),
+                targetWeightKg: Value(p.targetWeightKg),
                 microchip: Value(p.microchip),
                 photoPath: Value(p.photoPath),
                 notes: Value(p.notes),
@@ -332,6 +334,7 @@ class PawLogRepository {
                 petId: w.petId,
                 recordedAt: w.recordedAt,
                 weightKg: w.weightKg,
+                bodyConditionScore: Value(w.bodyConditionScore),
                 notes: Value(w.notes),
               ),
               mode: InsertMode.insertOrReplace,
@@ -348,6 +351,9 @@ class PawLogRepository {
                 clinic: Value(v.clinic),
                 notes: Value(v.notes),
                 isVaccine: Value(v.isVaccine),
+                cost: Value(v.cost),
+                batchNumber: Value(v.batchNumber),
+                manufacturer: Value(v.manufacturer),
               ),
               mode: InsertMode.insertOrReplace,
             );
@@ -733,6 +739,7 @@ class PawLogRepository {
       logs: logRows.map(_mapLog).toList(),
       weights: weightRows.map(_mapWeight).toList(),
       vetRecords: vetRows.map(_mapVetRecord).toList(),
+      care: await CareRepository(db, clock: _clock).snapshot(),
     );
     return BackupSerializer.encode(backup);
   }
@@ -746,14 +753,7 @@ class PawLogRepository {
       await _clearAllRecordsInsideTransaction();
 
       await db.into(db.appSettings).insert(
-            AppSettingsCompanion.insert(
-              id: const Value(1),
-              themeMode: Value(backup.preferences.themeMode.storageKey),
-              weightUnit: Value(backup.preferences.weightUnit.storageKey),
-              notificationsEnabled:
-                  Value(backup.preferences.notificationsEnabled),
-              onboardingCompleted: Value(backup.preferences.onboardingCompleted),
-            ),
+            settingsCompanion(backup.preferences),
             mode: InsertMode.insertOrReplace,
           );
 
@@ -767,6 +767,7 @@ class PawLogRepository {
                 sex: Value(p.sex.storageKey),
                 dateOfBirth: Value(p.dateOfBirth),
                 weightKg: Value(p.weightKg),
+                targetWeightKg: Value(p.targetWeightKg),
                 microchip: Value(p.microchip),
                 photoPath: Value(p.photoPath),
                 notes: Value(p.notes),
@@ -816,6 +817,7 @@ class PawLogRepository {
                 petId: w.petId,
                 recordedAt: w.recordedAt,
                 weightKg: w.weightKg,
+                bodyConditionScore: Value(w.bodyConditionScore),
                 notes: Value(w.notes),
               ),
             );
@@ -831,9 +833,13 @@ class PawLogRepository {
                 clinic: Value(v.clinic),
                 notes: Value(v.notes),
                 isVaccine: Value(v.isVaccine),
+                cost: Value(v.cost),
+                batchNumber: Value(v.batchNumber),
+                manufacturer: Value(v.manufacturer),
               ),
             );
       }
+      await CareRepository(db, clock: _clock).restore(backup.care);
     });
 
     return backup;
