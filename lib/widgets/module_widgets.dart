@@ -354,3 +354,50 @@ String moduleDateTimeLabel(DateTime date) {
   ];
   return '${date.day} ${months[date.month - 1]}, $hour12:$minute $suffix';
 }
+
+/// Loading state shown while module data streams first emit.
+class ModuleLoading extends StatelessWidget {
+  const ModuleLoading({super.key, this.message = 'Loading your care data…'});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Semantics(
+        label: message,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(message, style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Error state with a retry action for module screens.
+class ModuleError extends StatelessWidget {
+  const ModuleError({
+    super.key,
+    required this.message,
+    this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return EmptyState(
+      title: 'Something went wrong',
+      message: message,
+      actionLabel: onRetry == null ? null : 'Try again',
+      onAction: onRetry,
+      compact: true,
+    );
+  }
+}
