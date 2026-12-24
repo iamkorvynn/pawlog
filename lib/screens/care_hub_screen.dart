@@ -97,7 +97,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                 index: index,
                 title: entry.title,
                 subtitle: entry.subtitle,
-                pillLabel: entry.badge(controller, selectedId),
+                pillLabel: entry.badge?.call(controller, selectedId),
                 onTap: () => Navigator.of(context).push(
                   PawPageRoute(builder: (_) => entry.screen),
                 ),
