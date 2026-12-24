@@ -6,6 +6,7 @@ import 'package:pawlog/domain/logic/export_filename.dart';
 import 'package:pawlog/domain/models/export_bundle.dart';
 import 'package:pawlog/domain/models/feeding.dart';
 import 'package:pawlog/domain/models/medication.dart';
+import 'package:pawlog/domain/models/care_type.dart';
 import 'package:pawlog/domain/models/pet_records.dart';
 import 'package:pawlog/domain/models/pet_sex.dart';
 import 'package:pawlog/domain/models/species.dart';
