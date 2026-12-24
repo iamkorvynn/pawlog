@@ -203,11 +203,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       final saveBtn = find.text('Save pet');
+      tester.binding.focusManager.primaryFocus?.unfocus();
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.scrollUntilVisible(
         saveBtn,
         250,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(saveBtn);
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(saveBtn);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Please enter a pet name.'), findsOneWidget);
@@ -225,11 +229,15 @@ void main() {
         find.widgetWithText(TextField, 'Weight (kg)'),
         '-5',
       );
+      tester.binding.focusManager.primaryFocus?.unfocus();
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.scrollUntilVisible(
         saveBtn,
         250,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(saveBtn);
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(saveBtn);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.scrollUntilVisible(
@@ -248,11 +256,15 @@ void main() {
         find.widgetWithText(TextField, 'Weight (kg)'),
         '14.5',
       );
+      tester.binding.focusManager.primaryFocus?.unfocus();
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.scrollUntilVisible(
         saveBtn,
         250,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(saveBtn);
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(saveBtn);
       await _settleDb(tester);
 
