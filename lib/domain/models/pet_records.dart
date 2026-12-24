@@ -246,6 +246,49 @@ class UserPreferences {
       largeText: largeText ?? this.largeText,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UserPreferences &&
+          themeMode == other.themeMode &&
+          weightUnit == other.weightUnit &&
+          notificationsEnabled == other.notificationsEnabled &&
+          onboardingCompleted == other.onboardingCompleted &&
+          digestEnabled == other.digestEnabled &&
+          digestHour == other.digestHour &&
+          digestMinute == other.digestMinute &&
+          quietHoursEnabled == other.quietHoursEnabled &&
+          quietStartHour == other.quietStartHour &&
+          quietEndHour == other.quietEndHour &&
+          overdueAlertsEnabled == other.overdueAlertsEnabled &&
+          vaccineAlertsEnabled == other.vaccineAlertsEnabled &&
+          documentAlertsEnabled == other.documentAlertsEnabled &&
+          currencyCode == other.currencyCode &&
+          monthlyBudget == other.monthlyBudget &&
+          reduceMotion == other.reduceMotion &&
+          largeText == other.largeText;
+
+  @override
+  int get hashCode => Object.hash(
+        themeMode,
+        weightUnit,
+        notificationsEnabled,
+        onboardingCompleted,
+        digestEnabled,
+        digestHour,
+        digestMinute,
+        quietHoursEnabled,
+        quietStartHour,
+        quietEndHour,
+        overdueAlertsEnabled,
+        vaccineAlertsEnabled,
+        documentAlertsEnabled,
+        currencyCode,
+        monthlyBudget,
+        reduceMotion,
+        largeText,
+      );
 }
 
 /// Computed view of a care schedule attached to its owning pet.
