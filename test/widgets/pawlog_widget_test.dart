@@ -232,6 +232,11 @@ void main() {
       );
       await tester.tap(saveBtn);
       await tester.pump(const Duration(milliseconds: 300));
+      await tester.scrollUntilVisible(
+        find.text('Weight must be greater than 0.'),
+        -250,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Weight must be greater than 0.'), findsOneWidget);
 
       await tester.scrollUntilVisible(
