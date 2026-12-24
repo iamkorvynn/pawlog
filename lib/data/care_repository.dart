@@ -776,4 +776,199 @@ class CareRepository {
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
       );
+
+  // -------------------------------------------------------------------------
+  // Saved filters and photo timeline
+  // -------------------------------------------------------------------------
+
+  Stream<List<SavedFilterRecord>> watchSavedFilters() =>
+      (db.select(db.savedFilters)..orderBy([(t) => OrderingTerm.asc(t.name)]))
+          .watch()
+          .map((rows) => rows.map(_mapSavedFilter).toList());
+
+  Stream<List<PhotoEntryRecord>> watchPhotoEntries() =>
+      (db.select(db.photoEntries)
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.takenAt),
+              (t) => OrderingTerm.desc(t.id),
+            ]))
+          .watch()
+          .map((rows) => rows.map(_mapPhotoEntry).toList());
+
+  Future<int> createSavedFilter(SavedFilterRecord filter) {
+    final ts = now;
+    return db.into(db.savedFilters).insert(
+          SavedFiltersCompanion.insert(
+            name: filter.name.trim(),
+            query: Value(filter.query.trim()),
+            species: Value(filter.species?.storageKey),
+            sortKey: Value(filter.sortKey),
+            onlyOverdue: Value(filter.onlyOverdue),
+            includeArchived: Value(filter.includeArchived),
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+  }
+
+  Future<void> updateSavedFilter(SavedFilterRecord filter) async {
+    await (db.update(db.savedFilters)..where((t) => t.id.equals(filter.id)))
+        .write(
+      SavedFiltersCompanion(
+        name: Value(filter.name.trim()),
+        query: Value(filter.query.trim()),
+        species: Value(filter.species?.storageKey),
+        sortKey: Value(filter.sortKey),
+        onlyOverdue: Value(filter.onlyOverdue),
+        includeArchived: Value(filter.includeArchived),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  Future<void> deleteSavedFilter(int id) async {
+    await (db.delete(db.savedFilters)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<int> addPhotoEntry(PhotoEntryRecord photo) {
+    return db.into(db.photoEntries).insert(
+          PhotoEntriesCompanion.insert(
+            petId: photo.petId,
+            photoPath: photo.photoPath,
+            takenAt: photo.takenAt,
+            caption: Value(_blank(photo.caption)),
+            milestone: Value(_blank(photo.milestone)),
+          ),
+        );
+  }
+
+  Future<void> deletePhotoEntry(int id) async {
+    await (db.delete(db.photoEntries)..where((t) => t.id.equals(id))).go();
+  }
+
+  SavedFilterRecord _mapSavedFilter(SavedFilter row) => SavedFilterRecord(
+        id: row.id,
+        name: row.name,
+        query: row.query,
+        species: PetSpecies.tryParseStrict(row.species),
+        sortKey: row.sortKey,
+        onlyOverdue: row.onlyOverdue,
+        includeArchived: row.includeArchived,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      );
+
+  PhotoEntryRecord _mapPhotoEntry(PhotoEntry row) => PhotoEntryRecord(
+        id: row.id,
+        petId: row.petId,
+        photoPath: row.photoPath,
+        takenAt: row.takenAt,
+        caption: row.caption,
+        milestone: row.milestone,
+      );
+
+  // -------------------------------------------------------------------------
+  // Weight goals and body-condition entries
+  // -------------------------------------------------------------------------
+
+  Stream<List<WeightGoalRecord>> watchWeightGoals() =>
+      (db.select(db.weightGoals)..orderBy([(t) => OrderingTerm.desc(t.id)]))
+          .watch()
+          .map((rows) => rows.map(_mapWeightGoal).toList());
+
+  Stream<List<BodyConditionEntry>> watchBodyConditionEntries() =>
+      (db.select(db.bodyConditionEntries)
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.recordedAt),
+              (t) => OrderingTerm.desc(t.id),
+            ]))
+          .watch()
+          .map((rows) => rows.map(_mapBodyConditionEntry).toList());
+
+  /// Creates a weight goal, deactivating any previous active goal for the
+  /// pet in the same transaction.
+  Future<int> createWeightGoal(WeightGoalRecord goal) {
+    return db.transaction(() async {
+      await (db.update(db.weightGoals)
+            ..where((t) => t.petId.equals(goal.petId) & t.isActive.equals(true)))
+          .write(const WeightGoalsCompanion(isActive: Value(false)));
+      return db.into(db.weightGoals).insert(
+            WeightGoalsCompanion.insert(
+              petId: goal.petId,
+              targetWeightKg: goal.targetWeightKg,
+              targetDate: Value(goal.targetDate),
+              startWeightKg: goal.startWeightKg,
+              createdAt: now,
+              isActive: Value(goal.isActive),
+            ),
+          );
+    });
+  }
+
+  Future<void> deleteWeightGoal(int id) async {
+    await (db.delete(db.weightGoals)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<int> addBodyConditionEntry(BodyConditionEntry entry) {
+    return db.into(db.bodyConditionEntries).insert(
+          BodyConditionEntriesCompanion.insert(
+            petId: entry.petId,
+            recordedAt: entry.recordedAt,
+            score: entry.score.score,
+            notes: Value(_blank(entry.notes)),
+          ),
+        );
+  }
+
+  Future<void> deleteBodyConditionEntry(int id) async {
+    await (db.delete(db.bodyConditionEntries)..where((t) => t.id.equals(id)))
+        .go();
+  }
+
+  WeightGoalRecord _mapWeightGoal(WeightGoal row) => WeightGoalRecord(
+        id: row.id,
+        petId: row.petId,
+        targetWeightKg: row.targetWeightKg,
+        targetDate: row.targetDate,
+        startWeightKg: row.startWeightKg,
+        createdAt: row.createdAt,
+        isActive: row.isActive,
+      );
+
+  BodyConditionEntry _mapBodyConditionEntry(BodyConditionEntry row) =>
+      BodyConditionEntry(
+        id: row.id,
+        petId: row.petId,
+        recordedAt: row.recordedAt,
+        score: BodyCondition.fromScore(row.score) ?? BodyCondition.ideal,
+        notes: row.notes,
+      );
+
+  // -------------------------------------------------------------------------
+  // Bulk helpers
+  // -------------------------------------------------------------------------
+
+  /// Deletes every care-expansion row (used by clear-all and backup import).
+  /// Must be called inside a transaction by the caller when atomicity with
+  /// other tables matters.
+  Future<void> clearAllCareData() async {
+    await db.delete(db.medicationDoses).go();
+    await db.delete(db.medicationPlans).go();
+    await db.delete(db.mealLogs).go();
+    await db.delete(db.feedingPlans).go();
+    await db.delete(db.walkLogs).go();
+    await db.delete(db.walkGoals).go();
+    await db.delete(db.groomingLogs).go();
+    await db.delete(db.groomingPlans).go();
+    await db.delete(db.vetAppointments).go();
+    await db.delete(db.costEntries).go();
+    await db.delete(db.symptomEntries).go();
+    await db.delete(db.trainingEntries).go();
+    await db.delete(db.trainingGoals).go();
+    await db.delete(db.petDocuments).go();
+    await db.delete(db.savedFilters).go();
+    await db.delete(db.photoEntries).go();
+    await db.delete(db.weightGoals).go();
+    await db.delete(db.bodyConditionEntries).go();
+  }
 }
