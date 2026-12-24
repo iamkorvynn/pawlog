@@ -551,8 +551,18 @@ abstract final class CareBackupCodec {
         );
       }),
     );
+    final planIds = data.medicationPlans.map((plan) => plan.id).toSet();
+    for (var i = 0; i < data.medicationDoses.length; i++) {
+      final dose = data.medicationDoses[i];
+      if (!planIds.contains(dose.planId)) {
+        errors.add(
+          'medicationDoses[$i].planId (${dose.planId}) does not match any '
+          'medication plan.',
+        );
+      }
+    }
+    return data;
   }
-
 
   static List<T> _rows<T>(
     Map<String, dynamic> root,

@@ -100,6 +100,10 @@ class ExportOptions {
     this.includeWalks = true,
     this.includeCosts = true,
     this.includeGrooming = true,
+    this.includeTraining = true,
+    this.includeSymptoms = true,
+    this.includeDocuments = true,
+    this.includeVetAppointments = true,
   });
 
   final bool includePets;
