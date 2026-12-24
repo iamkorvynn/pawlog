@@ -52,6 +52,10 @@ class PawLogController extends ChangeNotifier {
   List<WeightEntryRecord> _weights = const [];
   List<VetRecord> _vetRecords = const [];
   UserPreferences _preferences = const UserPreferences();
+
+  /// Latest locally-applied preferences awaiting stream confirmation; stale
+  /// stream emissions must not overwrite newer local state.
+  UserPreferences? _pendingPreferences;
   List<MedicationPlanRecord> _medicationPlans = const [];
   List<MedicationDoseRecord> _medicationDoses = const [];
   List<FeedingPlanRecord> _feedingPlans = const [];
@@ -110,6 +114,12 @@ class PawLogController extends ChangeNotifier {
     );
     _subscriptions.add(
       repository.watchSettings().listen((data) {
+        final pending = _pendingPreferences;
+        if (pending != null && data != pending) {
+          _markLoaded(32);
+          return;
+        }
+        _pendingPreferences = null;
         _preferences = data;
         _markLoaded(32);
       }),
@@ -442,6 +452,7 @@ class PawLogController extends ChangeNotifier {
   /// instead of overwriting each other with stale stream state.
   Future<void> _updatePreferences(UserPreferences next) {
     _preferences = next;
+    _pendingPreferences = next;
     notifyListeners();
     return repository.updateSettings(next);
   }
