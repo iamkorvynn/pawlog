@@ -238,4 +238,205 @@ class CareRepository {
         mealType: MealType.fromStorageKey(row.mealType),
         notes: row.notes,
       );
+
+  // -------------------------------------------------------------------------
+  // Walk goals and logs
+  // -------------------------------------------------------------------------
+
+  Stream<List<WalkGoalRecord>> watchWalkGoals() =>
+      (db.select(db.walkGoals)..orderBy([(t) => OrderingTerm.asc(t.id)]))
+          .watch()
+          .map((rows) => rows.map(_mapWalkGoal).toList());
+
+  Stream<List<WalkLogRecord>> watchWalkLogs() => (db.select(db.walkLogs)
+        ..orderBy([
+          (t) => OrderingTerm.desc(t.startedAt),
+          (t) => OrderingTerm.desc(t.id),
+        ]))
+      .watch()
+      .map((rows) => rows.map(_mapWalkLog).toList());
+
+  Future<int> createWalkGoal(WalkGoalRecord goal) {
+    final ts = now;
+    return db.into(db.walkGoals).insert(
+          WalkGoalsCompanion.insert(
+            petId: goal.petId,
+            weeklyDistanceKm: goal.weeklyDistanceKm,
+            weeklyMinutes: goal.weeklyMinutes,
+            dailyWalks: Value(goal.dailyWalks),
+            isActive: Value(goal.isActive),
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+  }
+
+  Future<void> updateWalkGoal(WalkGoalRecord goal) async {
+    await (db.update(db.walkGoals)..where((t) => t.id.equals(goal.id))).write(
+      WalkGoalsCompanion(
+        weeklyDistanceKm: Value(goal.weeklyDistanceKm),
+        weeklyMinutes: Value(goal.weeklyMinutes),
+        dailyWalks: Value(goal.dailyWalks),
+        isActive: Value(goal.isActive),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  Future<void> deleteWalkGoal(int id) async {
+    await (db.delete(db.walkGoals)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<int> logWalk(WalkLogRecord walk) {
+    return db.into(db.walkLogs).insert(
+          WalkLogsCompanion.insert(
+            petId: walk.petId,
+            startedAt: walk.startedAt,
+            durationMinutes: walk.durationMinutes,
+            distanceKm: walk.distanceKm,
+            intensity: Value(walk.intensity.storageKey),
+            routeNotes: Value(_blank(walk.routeNotes)),
+            notes: Value(_blank(walk.notes)),
+          ),
+        );
+  }
+
+  Future<void> deleteWalkLog(int id) async {
+    await (db.delete(db.walkLogs)..where((t) => t.id.equals(id))).go();
+  }
+
+  WalkGoalRecord _mapWalkGoal(WalkGoal row) => WalkGoalRecord(
+        id: row.id,
+        petId: row.petId,
+        weeklyDistanceKm: row.weeklyDistanceKm,
+        weeklyMinutes: row.weeklyMinutes,
+        dailyWalks: row.dailyWalks,
+        isActive: row.isActive,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      );
+
+  WalkLogRecord _mapWalkLog(WalkLog row) => WalkLogRecord(
+        id: row.id,
+        petId: row.petId,
+        startedAt: row.startedAt,
+        durationMinutes: row.durationMinutes,
+        distanceKm: row.distanceKm,
+        intensity: WalkIntensity.fromStorageKey(row.intensity),
+        routeNotes: row.routeNotes,
+        notes: row.notes,
+      );
+
+  // -------------------------------------------------------------------------
+  // Grooming plans and logs
+  // -------------------------------------------------------------------------
+
+  Stream<List<GroomingPlanRecord>> watchGroomingPlans() =>
+      (db.select(db.groomingPlans)
+            ..orderBy([(t) => OrderingTerm.asc(t.nextDueAt)]))
+          .watch()
+          .map((rows) => rows.map(_mapGroomingPlan).toList());
+
+  Stream<List<GroomingLogRecord>> watchGroomingLogs() =>
+      (db.select(db.groomingLogs)
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.groomedAt),
+              (t) => OrderingTerm.desc(t.id),
+            ]))
+          .watch()
+          .map((rows) => rows.map(_mapGroomingLog).toList());
+
+  Future<int> createGroomingPlan(GroomingPlanRecord plan) {
+    final ts = now;
+    return db.into(db.groomingPlans).insert(
+          GroomingPlansCompanion.insert(
+            petId: plan.petId,
+            service: plan.service.storageKey,
+            intervalDays: plan.intervalDays,
+            coatType: Value(plan.coatType.storageKey),
+            lastGroomedAt: Value(plan.lastGroomedAt),
+            nextDueAt: plan.nextDueAt,
+            isActive: Value(plan.isActive),
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+  }
+
+  Future<void> updateGroomingPlan(GroomingPlanRecord plan) async {
+    await (db.update(db.groomingPlans)..where((t) => t.id.equals(plan.id)))
+        .write(
+      GroomingPlansCompanion(
+        service: Value(plan.service.storageKey),
+        intervalDays: Value(plan.intervalDays),
+        coatType: Value(plan.coatType.storageKey),
+        lastGroomedAt: Value(plan.lastGroomedAt),
+        nextDueAt: Value(plan.nextDueAt),
+        isActive: Value(plan.isActive),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  Future<void> deleteGroomingPlan(int id) async {
+    await (db.delete(db.groomingPlans)..where((t) => t.id.equals(id))).go();
+  }
+
+  /// Logs a grooming session and, when it belongs to a plan, advances the
+  /// plan's last/next dates in the same transaction.
+  Future<int> logGrooming(GroomingLogRecord log, {int? planId}) {
+    return db.transaction(() async {
+      final id = await db.into(db.groomingLogs).insert(
+            GroomingLogsCompanion.insert(
+              petId: log.petId,
+              groomedAt: log.groomedAt,
+              service: log.service.storageKey,
+              cost: Value(log.cost),
+              groomerName: Value(_blank(log.groomerName)),
+              nextDueAt: Value(log.nextDueAt),
+              notes: Value(_blank(log.notes)),
+            ),
+          );
+      if (planId != null && log.nextDueAt != null) {
+        await (db.update(db.groomingPlans)
+              ..where((t) => t.id.equals(planId)))
+            .write(
+          GroomingPlansCompanion(
+            lastGroomedAt: Value(log.groomedAt),
+            nextDueAt: Value(log.nextDueAt!),
+            updatedAt: Value(now),
+          ),
+        );
+      }
+      return id;
+    });
+  }
+
+  Future<void> deleteGroomingLog(int id) async {
+    await (db.delete(db.groomingLogs)..where((t) => t.id.equals(id))).go();
+  }
+
+  GroomingPlanRecord _mapGroomingPlan(GroomingPlan row) => GroomingPlanRecord(
+        id: row.id,
+        petId: row.petId,
+        service: GroomingService.fromStorageKey(row.service),
+        intervalDays: row.intervalDays,
+        coatType: CoatType.tryParseStrict(row.coatType) ?? CoatType.medium,
+        lastGroomedAt: row.lastGroomedAt,
+        nextDueAt: row.nextDueAt,
+        isActive: row.isActive,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      );
+
+  GroomingLogRecord _mapGroomingLog(GroomingLog row) => GroomingLogRecord(
+        id: row.id,
+        petId: row.petId,
+        groomedAt: row.groomedAt,
+        service: GroomingService.fromStorageKey(row.service),
+        cost: row.cost,
+        groomerName: row.groomerName,
+        nextDueAt: row.nextDueAt,
+        notes: row.notes,
+      );
 }
