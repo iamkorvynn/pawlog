@@ -15,6 +15,12 @@ import '../widgets/phosphor_shim.dart';
 import '../widgets/stat_tile.dart';
 import '../widgets/task_row.dart';
 import 'add_edit_pet_screen.dart';
+import 'care_hub_screen.dart';
+import 'feeding_screen.dart';
+import 'health_screen.dart';
+import 'medication_screen.dart';
+import 'vaccination_screen.dart';
+import 'walk_screen.dart';
 import 'form_sheets.dart';
 
 /// Full pet detail screen: Hero header, animated care ring, stat tiles,
@@ -276,6 +282,85 @@ class PetDetailScreen extends StatelessWidget {
               child: Text(pet.notes!, style: textTheme.bodyMedium),
             ),
           ],
+
+          // Care tools section (care-expansion modules for this pet)
+          const SizedBox(height: 24),
+          _SectionHeader(
+            title: 'Care tools',
+            actionLabel: 'All tools',
+            onAction: () => Navigator.of(context).push(
+              PawPageRoute(
+                builder: (_) => CareHubScreen(initialPetId: pet.id),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ActionChip(
+                avatar: const PhosphorIcon(
+                  PhosphorIconsRegular.pill,
+                  size: 16,
+                ),
+                label: const Text('Medication'),
+                onPressed: () => Navigator.of(context).push(
+                  PawPageRoute(
+                    builder: (_) => MedicationScreen(petId: pet.id),
+                  ),
+                ),
+              ),
+              ActionChip(
+                avatar: const PhosphorIcon(
+                  PhosphorIconsRegular.syringe,
+                  size: 16,
+                ),
+                label: const Text('Vaccinations'),
+                onPressed: () => Navigator.of(context).push(
+                  PawPageRoute(
+                    builder: (_) => VaccinationScreen(petId: pet.id),
+                  ),
+                ),
+              ),
+              ActionChip(
+                avatar: const PhosphorIcon(
+                  PhosphorIconsRegular.bowlFood,
+                  size: 16,
+                ),
+                label: const Text('Feeding'),
+                onPressed: () => Navigator.of(context).push(
+                  PawPageRoute(
+                    builder: (_) => FeedingScreen(petId: pet.id),
+                  ),
+                ),
+              ),
+              ActionChip(
+                avatar: const PhosphorIcon(
+                  PhosphorIconsRegular.personSimpleWalk,
+                  size: 16,
+                ),
+                label: const Text('Walks'),
+                onPressed: () => Navigator.of(context).push(
+                  PawPageRoute(
+                    builder: (_) => WalkScreen(petId: pet.id),
+                  ),
+                ),
+              ),
+              ActionChip(
+                avatar: const PhosphorIcon(
+                  PhosphorIconsRegular.heartbeat,
+                  size: 16,
+                ),
+                label: const Text('Health diary'),
+                onPressed: () => Navigator.of(context).push(
+                  PawPageRoute(
+                    builder: (_) => HealthScreen(petId: pet.id),
+                  ),
+                ),
+              ),
+            ],
+          ),
 
           // Care schedules section
           const SizedBox(height: 24),
