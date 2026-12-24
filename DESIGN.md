@@ -169,3 +169,34 @@ directs the owner to check with their vet for medical decisions.
 Data: schema migrations add dedicated tables per module (no generic blob
 store), foreign keys cascade from pets, and backup schema v2 carries the new
 tables while v1 backups remain importable.
+
+### Expansion screens (implemented)
+
+11. **Care hub** — pet selector chips, per-pet module list with live badges,
+    household module list.
+12. **Medication** — adherence stat tiles, plan tiles with next-dose and
+    remaining-doses, administration log with status pills.
+13. **Vaccinations** — coverage tiles, escalation banner, forecast list.
+14. **Weight & body condition** — goal progress bar, projection, BCS trend.
+15. **Feeding** — portion calculator card, plan, meal log with streak.
+16. **Walks** — weekly tiles, goal progress bars, pace in log rows.
+17. **Grooming** — due-status pills, seasonal tip card, session history.
+18. **Vet & costs** — upcoming/past appointments, prep checklist dialog,
+    monthly totals bars, budget status.
+19. **Health diary** — alert banner, frequency bars, severity pills.
+20. **Training** — goals progress, skill progress, milestones, rest advice.
+21. **Documents vault** — search, completeness bar, renewal pills.
+22. **Photos & filters** — month-grouped timeline, saved filter list.
+23. **Household** — species chips, attention queue, workload bars, bulk
+    care selection with checkboxes.
+24. **Reminders** — digest preview card, next digest, quiet-hours status.
+25. **Deep stats** — range/pet filters, adherence/activity/cost sections.
+26. **Export** — table checkboxes, file rows with size/rows, CSV/JSON
+    preview sheets with copy-to-clipboard.
+
+All expansion screens share `ModuleScaffold`, `ModuleSection`,
+`ModuleEntryTile`, `StatusPill`, `ModuleProgress`, and bottom-sheet forms
+(`module_widgets.dart`, `module_forms.dart`) so palette, typography,
+Phosphor iconography, staggered entrances, and empty states stay identical
+to the core screens. Statuses always carry text labels; destructive
+actions confirm; forms validate inline with the domain validators.
