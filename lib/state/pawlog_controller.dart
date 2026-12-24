@@ -521,6 +521,106 @@ class PawLogController extends ChangeNotifier {
       care.updatePetDocument(doc);
   Future<void> deletePetDocument(int id) => care.deletePetDocument(id);
 
+  Future<int> createSavedFilter(SavedFilterRecord filter) =>
+      care.createSavedFilter(filter);
+  Future<void> updateSavedFilter(SavedFilterRecord filter) =>
+      care.updateSavedFilter(filter);
+  Future<void> deleteSavedFilter(int id) => care.deleteSavedFilter(id);
+  Future<int> addPhotoEntry(PhotoEntryRecord photo) =>
+      care.addPhotoEntry(photo);
+  Future<void> deletePhotoEntry(int id) => care.deletePhotoEntry(id);
+  Future<int> createWeightGoal(WeightGoalRecord goal) =>
+      care.createWeightGoal(goal);
+  Future<void> deleteWeightGoal(int id) => care.deleteWeightGoal(id);
+  Future<int> addBodyConditionEntry(BodyConditionEntry entry) =>
+      care.addBodyConditionEntry(entry);
+  Future<void> deleteBodyConditionEntry(int id) =>
+      care.deleteBodyConditionEntry(id);
+
+  // ---------------------------------------------------------------------------
+  // Extended preference setters
+  // ---------------------------------------------------------------------------
+
+  Future<void> setReminderPreferences(ReminderPreferences prefs) =>
+      repository.updateSettings(
+        _preferences.copyWith(
+          digestEnabled: prefs.digestEnabled,
+          digestHour: prefs.digestHour,
+          digestMinute: prefs.digestMinute,
+          quietHoursEnabled: prefs.quietHoursEnabled,
+          quietStartHour: prefs.quietStartHour,
+          quietEndHour: prefs.quietEndHour,
+          overdueAlertsEnabled: prefs.overdueAlertsEnabled,
+          vaccineAlertsEnabled: prefs.vaccineAlertsEnabled,
+          documentAlertsEnabled: prefs.documentAlertsEnabled,
+        ),
+      );
+
+  Future<void> setCurrencyCode(String code) =>
+      repository.updateSettings(_preferences.copyWith(currencyCode: code));
+
+  Future<void> setMonthlyBudget(double? budget) => repository.updateSettings(
+        budget == null
+            ? _preferences.copyWith(clearMonthlyBudget: true)
+            : _preferences.copyWith(monthlyBudget: budget),
+      );
+
+  Future<void> setReduceMotion(bool enabled) => repository
+      .updateSettings(_preferences.copyWith(reduceMotion: enabled));
+
+  Future<void> setLargeText(bool enabled) =>
+      repository.updateSettings(_preferences.copyWith(largeText: enabled));
+
+  /// Bulk-complete schedules, returning per-schedule success/failure.
+  Future<({List<int> succeeded, List<int> failed})> bulkCompleteSchedules(
+    List<int> scheduleIds,
+  ) async {
+    final succeeded = <int>[];
+    final failed = <int>[];
+    for (final id in scheduleIds) {
+      try {
+        await repository.completeSchedule(scheduleId: id);
+        succeeded.add(id);
+      } catch (_) {
+        failed.add(id);
+      }
+    }
+    return (succeeded: succeeded, failed: failed);
+  }
+
+  Future<({List<int> succeeded, List<int> failed})> bulkSnoozeSchedules(
+    List<int> scheduleIds, {
+    required int days,
+  }) async {
+    final succeeded = <int>[];
+    final failed = <int>[];
+    for (final id in scheduleIds) {
+      try {
+        await repository.snoozeSchedule(scheduleId: id, days: days);
+        succeeded.add(id);
+      } catch (_) {
+        failed.add(id);
+      }
+    }
+    return (succeeded: succeeded, failed: failed);
+  }
+
+  Future<({List<int> succeeded, List<int> failed})> bulkSkipSchedules(
+    List<int> scheduleIds,
+  ) async {
+    final succeeded = <int>[];
+    final failed = <int>[];
+    for (final id in scheduleIds) {
+      try {
+        await repository.skipSchedule(scheduleId: id);
+        succeeded.add(id);
+      } catch (_) {
+        failed.add(id);
+      }
+    }
+    return (succeeded: succeeded, failed: failed);
+  }
+
   @override
   void dispose() {
     for (final sub in _subscriptions) {
