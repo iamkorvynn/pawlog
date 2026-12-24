@@ -632,20 +632,20 @@ abstract final class CareBackupCodec {
 
   static double? _od(
       Map<String, dynamic> item, String field, String ctx, List<String> e) {
-    if (item[field] == null) {
-          errors.add('$ctx has missing or invalid required fields.');
-          return null;
-        }
+
+    if (item[field] == null) return null;
+
+
     return _d(item, field, ctx, e);
   }
 
   static String? _os(
       Map<String, dynamic> item, String field, String ctx, List<String> e) {
     final v = item[field];
-    if (v == null) {
-          errors.add('$ctx has missing or invalid required fields.');
-          return null;
-        }
+
+    if (item[field] == null) return null;
+
+
     if (v is String) return v;
     e.add('$ctx.$field must be a string.');
     return null;
@@ -653,10 +653,10 @@ abstract final class CareBackupCodec {
 
   static DateTime? _ot(
       Map<String, dynamic> item, String field, String ctx, List<String> e) {
-    if (item[field] == null) {
-          errors.add('$ctx has missing or invalid required fields.');
-          return null;
-        }
+
+    if (item[field] == null) return null;
+
+
     return _t(item, field, ctx, e);
   }
 }
