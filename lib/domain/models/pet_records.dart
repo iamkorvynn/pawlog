@@ -14,6 +14,7 @@ class PetRecord {
     this.sex = PetSex.unknown,
     this.dateOfBirth,
     this.weightKg,
+    this.targetWeightKg,
     this.microchip,
     this.photoPath,
     this.notes,
@@ -29,6 +30,7 @@ class PetRecord {
   final PetSex sex;
   final DateTime? dateOfBirth;
   final double? weightKg;
+  final double? targetWeightKg;
   final String? microchip;
   final String? photoPath;
   final String? notes;
@@ -121,6 +123,7 @@ class WeightEntryRecord {
     required this.petId,
     required this.recordedAt,
     required this.weightKg,
+    this.bodyConditionScore,
     this.notes,
   });
 
@@ -128,6 +131,7 @@ class WeightEntryRecord {
   final int petId;
   final DateTime recordedAt;
   final double weightKg;
+  final int? bodyConditionScore;
   final String? notes;
 }
 
@@ -142,6 +146,9 @@ class VetRecord {
     this.clinic,
     this.notes,
     this.isVaccine = false,
+    this.cost,
+    this.batchNumber,
+    this.manufacturer,
   });
 
   final int id;
@@ -152,6 +159,9 @@ class VetRecord {
   final String? clinic;
   final String? notes;
   final bool isVaccine;
+  final double? cost;
+  final String? batchNumber;
+  final String? manufacturer;
 }
 
 /// Persisted user preferences snapshot.
@@ -161,24 +171,79 @@ class UserPreferences {
     this.weightUnit = WeightUnit.kg,
     this.notificationsEnabled = false,
     this.onboardingCompleted = false,
+    this.digestEnabled = false,
+    this.digestHour = 8,
+    this.digestMinute = 0,
+    this.quietHoursEnabled = false,
+    this.quietStartHour = 22,
+    this.quietEndHour = 7,
+    this.overdueAlertsEnabled = true,
+    this.vaccineAlertsEnabled = true,
+    this.documentAlertsEnabled = true,
+    this.currencyCode = 'INR',
+    this.monthlyBudget,
+    this.reduceMotion = false,
+    this.largeText = false,
   });
 
   final AppThemeChoice themeMode;
   final WeightUnit weightUnit;
   final bool notificationsEnabled;
   final bool onboardingCompleted;
+  final bool digestEnabled;
+  final int digestHour;
+  final int digestMinute;
+  final bool quietHoursEnabled;
+  final int quietStartHour;
+  final int quietEndHour;
+  final bool overdueAlertsEnabled;
+  final bool vaccineAlertsEnabled;
+  final bool documentAlertsEnabled;
+  final String currencyCode;
+  final double? monthlyBudget;
+  final bool reduceMotion;
+  final bool largeText;
 
   UserPreferences copyWith({
     AppThemeChoice? themeMode,
     WeightUnit? weightUnit,
     bool? notificationsEnabled,
     bool? onboardingCompleted,
+    bool? digestEnabled,
+    int? digestHour,
+    int? digestMinute,
+    bool? quietHoursEnabled,
+    int? quietStartHour,
+    int? quietEndHour,
+    bool? overdueAlertsEnabled,
+    bool? vaccineAlertsEnabled,
+    bool? documentAlertsEnabled,
+    String? currencyCode,
+    double? monthlyBudget,
+    bool clearMonthlyBudget = false,
+    bool? reduceMotion,
+    bool? largeText,
   }) {
     return UserPreferences(
       themeMode: themeMode ?? this.themeMode,
       weightUnit: weightUnit ?? this.weightUnit,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      digestEnabled: digestEnabled ?? this.digestEnabled,
+      digestHour: digestHour ?? this.digestHour,
+      digestMinute: digestMinute ?? this.digestMinute,
+      quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
+      quietStartHour: quietStartHour ?? this.quietStartHour,
+      quietEndHour: quietEndHour ?? this.quietEndHour,
+      overdueAlertsEnabled: overdueAlertsEnabled ?? this.overdueAlertsEnabled,
+      vaccineAlertsEnabled: vaccineAlertsEnabled ?? this.vaccineAlertsEnabled,
+      documentAlertsEnabled:
+          documentAlertsEnabled ?? this.documentAlertsEnabled,
+      currencyCode: currencyCode ?? this.currencyCode,
+      monthlyBudget:
+          clearMonthlyBudget ? null : (monthlyBudget ?? this.monthlyBudget),
+      reduceMotion: reduceMotion ?? this.reduceMotion,
+      largeText: largeText ?? this.largeText,
     );
   }
 }
