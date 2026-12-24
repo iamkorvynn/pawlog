@@ -13,6 +13,9 @@ Warm, offline-first Android pet care tracker built with Flutter, Material 3, and
 - **Vet & vaccine records** — title, clinic, visit date, optional next-due date with due badge, and notes.
 - **Search, filter & sort** — search by name, breed, microchip, species, or notes; species filter chips; sort by name, next due, or recently added; archived toggle.
 - **Settings & portability** — System/Light/Dark theme, kg/lb weight units with exact conversions, persisted notification preference toggle (preference only in v1.0), versioned JSON export/import with strict schema and foreign-key validation, clear-all confirmation, and bundled open-source licences viewer.
+- **Care hub (per pet)** — medication dosage calculator (mg/kg, liquid ml, quarter-tablets) with administration log and adherence; vaccination forecasting with booster suggestions, coverage, and overdue escalation; weight goals with 9-point body-condition trends and projections; feeding portion calculator (RER × activity × life stage) with meal log and streaks; walk tracker with weekly distance/duration goals; coat-aware grooming planner; vet appointment planner with preparation checklists, cost tracking, monthly totals, and budget status; symptom/health diary with vet-contact prompts (no diagnosis); training log with curricula, goals, and milestones; documents vault with expiry tracking and completeness; photo timeline with age labels.
+- **Household tools** — multi-pet dashboard with 7-day workload and bulk complete/snooze/skip; reminder digest preview with quiet hours; deep stats (adherence, activity, costs, medication adherence, vaccine coverage, weekday patterns); CSV export per table.
+- **Accessibility** — reduce-motion and large-text preferences applied app-wide, text-labelled statuses, screen-reader semantics.
 
 ## Design summary
 
@@ -42,6 +45,13 @@ flutter build apk --release
 ```
 
 Release APKs are built and attached to GitHub Releases via `.github/workflows/release-apk.yml` using Temurin JDK 21 and Flutter 3.50.4.
+
+See [USER_GUIDE.md](USER_GUIDE.md) for how to use every tool,
+[ARCHITECTURE.md](ARCHITECTURE.md) for layers/schema/backup format,
+[DESIGN.md](DESIGN.md) for the locked design system, and
+[CHANGELOG.md](CHANGELOG.md) for release notes. The local database is
+Drift/SQLite schema v2 (additive migration from v1); backups are JSON
+schema v2 and v1 backups still import.
 
 ## Licences
 
