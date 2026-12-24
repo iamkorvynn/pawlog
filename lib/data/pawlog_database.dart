@@ -275,6 +275,115 @@ class SymptomEntries extends Table {
   TextColumn get notes => text().nullable()();
 }
 
+/// Training goals per skill.
+@TableIndex(name: 'idx_training_goals_pet_id', columns: {#petId})
+class TrainingGoals extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get skill => text().withLength(min: 1, max: 80)();
+  TextColumn get category =>
+      text().withDefault(const Constant('obedience'))();
+  TextColumn get targetLevel =>
+      text().withDefault(const Constant('reliable'))();
+  DateTimeColumn get targetDate => dateTime().nullable()();
+  TextColumn get currentLevel =>
+      text().withDefault(const Constant('beginner'))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Training and behaviour log entries with milestones.
+@TableIndex(name: 'idx_training_entries_pet_id', columns: {#petId})
+@TableIndex(name: 'idx_training_entries_trained_at', columns: {#trainedAt})
+class TrainingEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get trainedAt => dateTime()();
+  TextColumn get skill => text().withLength(min: 1, max: 80)();
+  TextColumn get category =>
+      text().withDefault(const Constant('obedience'))();
+  IntColumn get durationMinutes => integer()();
+  RealColumn get successRate => real().withDefault(const Constant(0))();
+  BoolColumn get isMilestone =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get notes => text().nullable()();
+}
+
+/// Pet documents vault metadata (certificates, insurance, permits).
+@TableIndex(name: 'idx_pet_documents_pet_id', columns: {#petId})
+@TableIndex(name: 'idx_pet_documents_expires_at', columns: {#expiresAt})
+class PetDocuments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text().withLength(min: 1, max: 100)();
+  TextColumn get category => text().withDefault(const Constant('other'))();
+  DateTimeColumn get issuedAt => dateTime().nullable()();
+  DateTimeColumn get expiresAt => dateTime().nullable()();
+  TextColumn get referenceNumber => text().nullable()();
+  TextColumn get issuer => text().nullable()();
+  TextColumn get filePath => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Saved pet-list search filters.
+class SavedFilters extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 60)();
+  TextColumn get query => text().withDefault(const Constant(''))();
+  TextColumn get species => text().nullable()();
+  TextColumn get sortKey => text().withDefault(const Constant('name'))();
+  BoolColumn get onlyOverdue =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get includeArchived =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Photo timeline entries per pet.
+@TableIndex(name: 'idx_photo_entries_pet_id', columns: {#petId})
+@TableIndex(name: 'idx_photo_entries_taken_at', columns: {#takenAt})
+class PhotoEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get photoPath => text()();
+  DateTimeColumn get takenAt => dateTime()();
+  TextColumn get caption => text().nullable()();
+  TextColumn get milestone => text().nullable()();
+}
+
+/// Weight goals per pet.
+@TableIndex(name: 'idx_weight_goals_pet_id', columns: {#petId})
+class WeightGoals extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  RealColumn get targetWeightKg => real()();
+  DateTimeColumn get targetDate => dateTime().nullable()();
+  RealColumn get startWeightKg => real()();
+  DateTimeColumn get createdAt => dateTime()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+}
+
+/// Body-condition score entries (9-point scale).
+@TableIndex(name: 'idx_bcs_entries_pet_id', columns: {#petId})
+@TableIndex(name: 'idx_bcs_entries_recorded_at', columns: {#recordedAt})
+class BodyConditionEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get recordedAt => dateTime()();
+  IntColumn get score => integer()();
+  TextColumn get notes => text().nullable()();
+}
+
 /// Singleton user preferences row (id = 1).
 class AppSettings extends Table {
   IntColumn get id => integer()();
