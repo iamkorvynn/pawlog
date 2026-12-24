@@ -439,4 +439,172 @@ class CareRepository {
         nextDueAt: row.nextDueAt,
         notes: row.notes,
       );
+
+  // -------------------------------------------------------------------------
+  // Vet appointments and cost entries
+  // -------------------------------------------------------------------------
+
+  Stream<List<VetAppointmentRecord>> watchVetAppointments() =>
+      (db.select(db.vetAppointments)
+            ..orderBy([(t) => OrderingTerm.asc(t.scheduledAt)]))
+          .watch()
+          .map((rows) => rows.map(_mapVetAppointment).toList());
+
+  Stream<List<CostEntryRecord>> watchCostEntries() =>
+      (db.select(db.costEntries)
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.spentAt),
+              (t) => OrderingTerm.desc(t.id),
+            ]))
+          .watch()
+          .map((rows) => rows.map(_mapCostEntry).toList());
+
+  Future<int> createVetAppointment(VetAppointmentRecord appt) {
+    final ts = now;
+    return db.into(db.vetAppointments).insert(
+          VetAppointmentsCompanion.insert(
+            petId: appt.petId,
+            title: appt.title.trim(),
+            visitType: Value(appt.visitType.storageKey),
+            scheduledAt: appt.scheduledAt,
+            clinic: Value(_blank(appt.clinic)),
+            vetName: Value(_blank(appt.vetName)),
+            estimatedCost: Value(appt.estimatedCost),
+            actualCost: Value(appt.actualCost),
+            status: Value(appt.status.storageKey),
+            notes: Value(_blank(appt.notes)),
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+  }
+
+  Future<void> updateVetAppointment(VetAppointmentRecord appt) async {
+    await (db.update(db.vetAppointments)..where((t) => t.id.equals(appt.id)))
+        .write(
+      VetAppointmentsCompanion(
+        title: Value(appt.title.trim()),
+        visitType: Value(appt.visitType.storageKey),
+        scheduledAt: Value(appt.scheduledAt),
+        clinic: Value(_blank(appt.clinic)),
+        vetName: Value(_blank(appt.vetName)),
+        estimatedCost: Value(appt.estimatedCost),
+        actualCost: Value(appt.actualCost),
+        status: Value(appt.status.storageKey),
+        notes: Value(_blank(appt.notes)),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  Future<void> deleteVetAppointment(int id) async {
+    await (db.delete(db.vetAppointments)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<int> addCostEntry(CostEntryRecord entry) {
+    return db.into(db.costEntries).insert(
+          CostEntriesCompanion.insert(
+            petId: entry.petId,
+            category: entry.category.trim(),
+            amount: entry.amount,
+            spentAt: entry.spentAt,
+            notes: Value(_blank(entry.notes)),
+          ),
+        );
+  }
+
+  Future<void> deleteCostEntry(int id) async {
+    await (db.delete(db.costEntries)..where((t) => t.id.equals(id))).go();
+  }
+
+  VetAppointmentRecord _mapVetAppointment(VetAppointment row) =>
+      VetAppointmentRecord(
+        id: row.id,
+        petId: row.petId,
+        title: row.title,
+        visitType: VetVisitType.fromStorageKey(row.visitType),
+        scheduledAt: row.scheduledAt,
+        clinic: row.clinic,
+        vetName: row.vetName,
+        estimatedCost: row.estimatedCost,
+        actualCost: row.actualCost,
+        status:
+            AppointmentStatus.tryParseStrict(row.status) ??
+                AppointmentStatus.scheduled,
+        notes: row.notes,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      );
+
+  CostEntryRecord _mapCostEntry(CostEntry row) => CostEntryRecord(
+        id: row.id,
+        petId: row.petId,
+        category: row.category,
+        amount: row.amount,
+        spentAt: row.spentAt,
+        notes: row.notes,
+      );
+
+  // -------------------------------------------------------------------------
+  // Symptom / health diary
+  // -------------------------------------------------------------------------
+
+  Stream<List<SymptomEntryRecord>> watchSymptomEntries() =>
+      (db.select(db.symptomEntries)
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.observedAt),
+              (t) => OrderingTerm.desc(t.id),
+            ]))
+          .watch()
+          .map((rows) => rows.map(_mapSymptomEntry).toList());
+
+  Future<int> addSymptomEntry(SymptomEntryRecord entry) {
+    return db.into(db.symptomEntries).insert(
+          SymptomEntriesCompanion.insert(
+            petId: entry.petId,
+            observedAt: entry.observedAt,
+            symptom: entry.symptom.storageKey,
+            severity: Value(entry.severity.storageKey),
+            appetite: Value(entry.appetite.storageKey),
+            energy: Value(entry.energy.storageKey),
+            temperatureC: Value(entry.temperatureC),
+            vetContacted: Value(entry.vetContacted),
+            notes: Value(_blank(entry.notes)),
+          ),
+        );
+  }
+
+  Future<void> updateSymptomEntry(SymptomEntryRecord entry) async {
+    await (db.update(db.symptomEntries)..where((t) => t.id.equals(entry.id)))
+        .write(
+      SymptomEntriesCompanion(
+        observedAt: Value(entry.observedAt),
+        symptom: Value(entry.symptom.storageKey),
+        severity: Value(entry.severity.storageKey),
+        appetite: Value(entry.appetite.storageKey),
+        energy: Value(entry.energy.storageKey),
+        temperatureC: Value(entry.temperatureC),
+        vetContacted: Value(entry.vetContacted),
+        notes: Value(_blank(entry.notes)),
+      ),
+    );
+  }
+
+  Future<void> deleteSymptomEntry(int id) async {
+    await (db.delete(db.symptomEntries)..where((t) => t.id.equals(id))).go();
+  }
+
+  SymptomEntryRecord _mapSymptomEntry(SymptomEntry row) => SymptomEntryRecord(
+        id: row.id,
+        petId: row.petId,
+        observedAt: row.observedAt,
+        symptom: SymptomType.fromStorageKey(row.symptom),
+        severity: Severity.tryParseStrict(row.severity) ?? Severity.mild,
+        appetite:
+            AppetiteLevel.tryParseStrict(row.appetite) ?? AppetiteLevel.normal,
+        energy: EnergyLevel.tryParseStrict(row.energy) ?? EnergyLevel.normal,
+        temperatureC: row.temperatureC,
+        vetContacted: row.vetContacted,
+        notes: row.notes,
+      );
 }
