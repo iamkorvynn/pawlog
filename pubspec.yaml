@@ -1,0 +1,70 @@
+name: pawlog
+description: "PawLog — warm, offline-first pet care tracker."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  drift: ^2.22.0
+  sqlite3_flutter_libs: ^0.5.26
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  image_picker: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.22.0
+  build_runner: ^2.4.13
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/licenses/
+
+  fonts:
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque.ttf
+          weight: 400
+        - asset: assets/fonts/BricolageGrotesque.ttf
+          weight: 500
+        - asset: assets/fonts/BricolageGrotesque.ttf
+          weight: 600
+        - asset: assets/fonts/BricolageGrotesque.ttf
+          weight: 700
+        - asset: assets/fonts/BricolageGrotesque.ttf
+          weight: 800
+    - family: PublicSans
+      fonts:
+        - asset: assets/fonts/PublicSans.ttf
+          weight: 400
+        - asset: assets/fonts/PublicSans.ttf
+          weight: 500
+        - asset: assets/fonts/PublicSans.ttf
+          weight: 600
+        - asset: assets/fonts/PublicSans.ttf
+          weight: 700
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/Phosphor.ttf
+          weight: 400
+    - family: PhosphorBold
+      fonts:
+        - asset: assets/fonts/Phosphor-Bold.ttf
+          weight: 400
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf
+          weight: 400
+    - family: PhosphorDuotone
+      fonts:
+        - asset: assets/fonts/Phosphor-Duotone.ttf
+          weight: 400
