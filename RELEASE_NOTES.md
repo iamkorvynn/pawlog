@@ -17,8 +17,8 @@ First release of **PawLog**, an offline-first Android pet care tracker designed 
 ## Verification
 
 - `flutter analyze`: No issues found
-- `flutter test -j 1`: TBD tests passing
-- Commits on `main`: TBD
+- `flutter test -j 1`: 201 tests passing
+- Commits on `main`: 11 genuine conventional commits
 - Release APK: `pawlog-1.0.0.apk` (built via GitHub Actions with JDK 21 & Flutter 3.50.4)
 
 ## Notes
