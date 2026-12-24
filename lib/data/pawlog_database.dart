@@ -193,6 +193,88 @@ class WalkLogs extends Table {
   TextColumn get notes => text().nullable()();
 }
 
+/// Recurring grooming plans per service and coat type.
+@TableIndex(name: 'idx_grooming_plans_pet_id', columns: {#petId})
+class GroomingPlans extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get service => text()();
+  IntColumn get intervalDays => integer()();
+  TextColumn get coatType => text().withDefault(const Constant('medium'))();
+  DateTimeColumn get lastGroomedAt => dateTime().nullable()();
+  DateTimeColumn get nextDueAt => dateTime()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Completed grooming sessions with optional cost.
+@TableIndex(name: 'idx_grooming_logs_pet_id', columns: {#petId})
+@TableIndex(name: 'idx_grooming_logs_groomed_at', columns: {#groomedAt})
+class GroomingLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get groomedAt => dateTime()();
+  TextColumn get service => text()();
+  RealColumn get cost => real().nullable()();
+  TextColumn get groomerName => text().nullable()();
+  DateTimeColumn get nextDueAt => dateTime().nullable()();
+  TextColumn get notes => text().nullable()();
+}
+
+/// Planned and completed vet appointments with cost tracking.
+@TableIndex(name: 'idx_vet_appointments_pet_id', columns: {#petId})
+@TableIndex(name: 'idx_vet_appointments_scheduled_at', columns: {#scheduledAt})
+class VetAppointments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text().withLength(min: 1, max: 100)();
+  TextColumn get visitType => text().withDefault(const Constant('checkup'))();
+  DateTimeColumn get scheduledAt => dateTime()();
+  TextColumn get clinic => text().nullable()();
+  TextColumn get vetName => text().nullable()();
+  RealColumn get estimatedCost => real().nullable()();
+  RealColumn get actualCost => real().nullable()();
+  TextColumn get status => text().withDefault(const Constant('scheduled'))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// General pet cost entries (food, supplies, insurance, and more).
+@TableIndex(name: 'idx_cost_entries_pet_id', columns: {#petId})
+@TableIndex(name: 'idx_cost_entries_spent_at', columns: {#spentAt})
+class CostEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get category => text().withLength(min: 1, max: 40)();
+  RealColumn get amount => real()();
+  DateTimeColumn get spentAt => dateTime()();
+  TextColumn get notes => text().nullable()();
+}
+
+/// Symptom and health diary entries.
+@TableIndex(name: 'idx_symptom_entries_pet_id', columns: {#petId})
+@TableIndex(name: 'idx_symptom_entries_observed_at', columns: {#observedAt})
+class SymptomEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId =>
+      integer().references(Pets, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get observedAt => dateTime()();
+  TextColumn get symptom => text()();
+  TextColumn get severity => text().withDefault(const Constant('mild'))();
+  TextColumn get appetite => text().withDefault(const Constant('normal'))();
+  TextColumn get energy => text().withDefault(const Constant('normal'))();
+  RealColumn get temperatureC => real().nullable()();
+  BoolColumn get vetContacted =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get notes => text().nullable()();
+}
+
 /// Singleton user preferences row (id = 1).
 class AppSettings extends Table {
   IntColumn get id => integer()();
