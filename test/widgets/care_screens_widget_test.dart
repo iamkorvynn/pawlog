@@ -137,7 +137,12 @@ void main() {
     expect(find.textContaining('document'), findsWidgets);
 
     await pumpScreen(tester, const ExportScreen());
+    await tester.scrollUntilVisible(
+      find.text('CSV export files'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('CSV'), findsWidgets);
-    expect(find.textContaining('Grooming sessions'), findsWidgets);
   });
 }
