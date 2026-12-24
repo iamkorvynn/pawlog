@@ -5,7 +5,6 @@ import '../domain/logic/quiet_hours.dart';
 import '../domain/logic/document_vault.dart';
 import '../domain/logic/reminder_digest.dart';
 import '../domain/logic/vaccination_forecaster.dart';
-import '../domain/models/vaccination.dart';
 import '../domain/models/reminder_preferences.dart';
 import '../state/pawlog_controller.dart';
 import '../theme/pawlog_colors.dart';
