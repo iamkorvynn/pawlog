@@ -9,6 +9,9 @@ import '../theme/pawlog_theme.dart';
 import '../widgets/animated_primitives.dart';
 import '../widgets/phosphor_shim.dart';
 import 'about_licences_screen.dart';
+import 'export_screen.dart';
+import 'reminder_forms.dart';
+import 'reminders_screen.dart';
 
 /// Settings screen: theme mode, weight units, notification preference toggle,
 /// JSON export/import with strict validation, clear-all confirmation, and
@@ -106,6 +109,135 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
+          Text('CARE & REMINDERS', style: textTheme.labelSmall),
+          const SizedBox(height: 8),
+          Container(
+            decoration: PawTheme.cardDecoration(context),
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.bell,
+                      size: 22,
+                    ),
+                    title: const Text('Reminder digest & quiet hours'),
+                    subtitle: Text(
+                      prefs.digestEnabled
+                          ? 'Digest at ${prefs.digestHour.toString().padLeft(2, '0')}:${prefs.digestMinute.toString().padLeft(2, '0')}'
+                              '${prefs.quietHoursEnabled ? ' · quiet ${prefs.quietStartHour}:00–${prefs.quietEndHour}:00' : ''}'
+                          : 'Digest off — tap to configure',
+                    ),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      PawPageRoute(builder: (_) => const RemindersScreen()),
+                    ),
+                  ),
+                  const Divider(indent: 16, endIndent: 16),
+                  ListTile(
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.moon,
+                      size: 22,
+                    ),
+                    title: const Text('Edit reminder preferences'),
+                    subtitle: const Text(
+                      'Digest time, quiet hours, and alert types',
+                    ),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => showReminderPreferencesSheet(context),
+                  ),
+                  const Divider(indent: 16, endIndent: 16),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('Currency', style: textTheme.titleSmall),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                    child: Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final code in const [
+                          'INR',
+                          'USD',
+                          'EUR',
+                          'GBP',
+                        ])
+                          ChoiceChip(
+                            label: Text(code),
+                            selected: prefs.currencyCode == code,
+                            onSelected: (_) =>
+                                controller.setCurrencyCode(code),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const Divider(indent: 16, endIndent: 16),
+                  ListTile(
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.chartBar,
+                      size: 22,
+                    ),
+                    title: const Text('Monthly pet budget'),
+                    subtitle: Text(
+                      prefs.monthlyBudget == null
+                          ? 'Not set — used for vet and cost tracking'
+                          : '${prefs.currencyCode} ${prefs.monthlyBudget!.toStringAsFixed(0)} per month',
+                    ),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => _showBudgetDialog(context, controller),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          Text('ACCESSIBILITY', style: textTheme.labelSmall),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: PawTheme.cardDecoration(context),
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Reduce motion'),
+                    subtitle: const Text(
+                      'Minimise animations across the app',
+                    ),
+                    value: prefs.reduceMotion,
+                    onChanged: controller.setReduceMotion,
+                  ),
+                  const Divider(),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Large text'),
+                    subtitle: const Text('Scale text to 125%'),
+                    value: prefs.largeText,
+                    onChanged: controller.setLargeText,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+
           Text('DATA & BACKUP', style: textTheme.labelSmall),
           const SizedBox(height: 8),
           Container(
@@ -115,6 +247,24 @@ class SettingsScreen extends StatelessWidget {
               color: Colors.transparent,
               child: Column(
                 children: [
+                  ListTile(
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.clipboardText,
+                      size: 22,
+                    ),
+                    title: const Text('Export CSV tables'),
+                    subtitle: const Text(
+                      'Pets, care logs, meals, walks, costs, and more',
+                    ),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      PawPageRoute(builder: (_) => const ExportScreen()),
+                    ),
+                  ),
+                  const Divider(indent: 16, endIndent: 16),
                   ListTile(
                     leading: const PhosphorIcon(
                       PhosphorIconsRegular.export,
@@ -198,6 +348,58 @@ class SettingsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+
+  Future<void> _showBudgetDialog(
+    BuildContext context,
+    PawLogController controller,
+  ) async {
+    final prefs = controller.preferences;
+    final textController = TextEditingController(
+      text: prefs.monthlyBudget?.toStringAsFixed(0) ?? '',
+    );
+    final result = await showDialog<double?>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Monthly pet budget'),
+        content: TextField(
+          controller: textController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: 'Budget (${prefs.currencyCode})',
+            hintText: 'Leave empty for no budget',
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              await controller.setMonthlyBudget(null);
+              if (dialogContext.mounted) {
+                Navigator.of(dialogContext).pop();
+              }
+            },
+            child: const Text('Clear'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final value = double.tryParse(textController.text.trim());
+              Navigator.of(dialogContext).pop(value);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    textController.dispose();
+    if (result != null && result > 0) {
+      await controller.setMonthlyBudget(result);
+    }
   }
 
   Future<void> _showExportSheet(BuildContext context) async {
