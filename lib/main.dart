@@ -38,6 +38,20 @@ class PawLogApp extends StatelessWidget {
             theme: PawTheme.light(),
             darkTheme: PawTheme.dark(),
             themeMode: controller.themeMode,
+            builder: (context, child) {
+              final prefs = controller.preferences;
+              final media = MediaQuery.of(context);
+              return MediaQuery(
+                data: media.copyWith(
+                  disableAnimations:
+                      media.disableAnimations || prefs.reduceMotion,
+                  textScaler: prefs.largeText
+                      ? const TextScaler.linear(1.25)
+                      : media.textScaler,
+                ),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
             home: home ?? const SplashScreen(),
           );
         },
