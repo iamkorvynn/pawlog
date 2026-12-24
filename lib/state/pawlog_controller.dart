@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../data/care_repository.dart';
 import '../data/pawlog_repository.dart';
 import '../domain/logic/backup_serializer.dart';
 import '../domain/logic/pet_query.dart';
@@ -12,16 +13,35 @@ import '../domain/models/app_preferences.dart';
 import '../domain/models/care_type.dart';
 import '../domain/models/due_status.dart';
 import '../domain/models/pet_records.dart';
+import '../domain/models/body_condition.dart';
+import '../domain/models/feeding.dart';
+import '../domain/models/grooming.dart';
+import '../domain/models/health_diary.dart';
+import '../domain/models/medication.dart';
+import '../domain/models/pet_document.dart';
+import '../domain/models/reminder_preferences.dart';
+import '../domain/models/saved_filter.dart';
 import '../domain/models/species.dart';
+import '../domain/models/training.dart';
+import '../domain/models/vet_visit.dart';
+import '../domain/models/walk.dart';
 
 /// Reactive application controller exposing derived PawLog state to the UI.
 class PawLogController extends ChangeNotifier {
-  PawLogController(this.repository, {DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now {
+  PawLogController(
+    this.repository, {
+    DateTime Function()? clock,
+    CareRepository? careRepository,
+  })  : _clock = clock ?? DateTime.now,
+        care = careRepository ??
+            CareRepository(repository.db, clock: clock) {
     _subscribe();
   }
 
   final PawLogRepository repository;
+
+  /// Care-expansion repository (medication, feeding, walks, and more).
+  final CareRepository care;
   final DateTime Function() _clock;
 
   final List<StreamSubscription<dynamic>> _subscriptions = [];
@@ -32,6 +52,24 @@ class PawLogController extends ChangeNotifier {
   List<WeightEntryRecord> _weights = const [];
   List<VetRecord> _vetRecords = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<MedicationPlanRecord> _medicationPlans = const [];
+  List<MedicationDoseRecord> _medicationDoses = const [];
+  List<FeedingPlanRecord> _feedingPlans = const [];
+  List<MealLogRecord> _mealLogs = const [];
+  List<WalkGoalRecord> _walkGoals = const [];
+  List<WalkLogRecord> _walkLogs = const [];
+  List<GroomingPlanRecord> _groomingPlans = const [];
+  List<GroomingLogRecord> _groomingLogs = const [];
+  List<VetAppointmentRecord> _vetAppointments = const [];
+  List<CostEntryRecord> _costEntries = const [];
+  List<SymptomEntryRecord> _symptomEntries = const [];
+  List<TrainingGoalRecord> _trainingGoals = const [];
+  List<TrainingEntryRecord> _trainingEntries = const [];
+  List<PetDocumentRecord> _petDocuments = const [];
+  List<SavedFilterRecord> _savedFilters = const [];
+  List<PhotoEntryRecord> _photoEntries = const [];
+  List<WeightGoalRecord> _weightGoals = const [];
+  List<BodyConditionEntry> _bodyConditionEntries = const [];
   bool _isLoaded = false;
   int _loadedMask = 0;
   final Completer<void> _loadedCompleter = Completer<void>();
@@ -76,6 +114,36 @@ class PawLogController extends ChangeNotifier {
         _markLoaded(32);
       }),
     );
+    _subscribeCare();
+  }
+
+  void _subscribeCare() {
+    void listen<T>(Stream<List<T>> stream, void Function(List<T>) assign) {
+      _subscriptions.add(stream.listen((data) {
+        assign(data);
+        notifyListeners();
+      }));
+    }
+
+    listen(care.watchMedicationPlans(), (d) => _medicationPlans = d);
+    listen(care.watchMedicationDoses(), (d) => _medicationDoses = d);
+    listen(care.watchFeedingPlans(), (d) => _feedingPlans = d);
+    listen(care.watchMealLogs(), (d) => _mealLogs = d);
+    listen(care.watchWalkGoals(), (d) => _walkGoals = d);
+    listen(care.watchWalkLogs(), (d) => _walkLogs = d);
+    listen(care.watchGroomingPlans(), (d) => _groomingPlans = d);
+    listen(care.watchGroomingLogs(), (d) => _groomingLogs = d);
+    listen(care.watchVetAppointments(), (d) => _vetAppointments = d);
+    listen(care.watchCostEntries(), (d) => _costEntries = d);
+    listen(care.watchSymptomEntries(), (d) => _symptomEntries = d);
+    listen(care.watchTrainingGoals(), (d) => _trainingGoals = d);
+    listen(care.watchTrainingEntries(), (d) => _trainingEntries = d);
+    listen(care.watchPetDocuments(), (d) => _petDocuments = d);
+    listen(care.watchSavedFilters(), (d) => _savedFilters = d);
+    listen(care.watchPhotoEntries(), (d) => _photoEntries = d);
+    listen(care.watchWeightGoals(), (d) => _weightGoals = d);
+    listen(care.watchBodyConditionEntries(),
+        (d) => _bodyConditionEntries = d);
   }
 
   void _markLoaded(int bit) {
@@ -99,6 +167,88 @@ class PawLogController extends ChangeNotifier {
   List<WeightEntryRecord> get weights => _weights;
   List<VetRecord> get vetRecords => _vetRecords;
   UserPreferences get preferences => _preferences;
+  List<MedicationPlanRecord> get medicationPlans => _medicationPlans;
+  List<MedicationDoseRecord> get medicationDoses => _medicationDoses;
+  List<FeedingPlanRecord> get feedingPlans => _feedingPlans;
+  List<MealLogRecord> get mealLogs => _mealLogs;
+  List<WalkGoalRecord> get walkGoals => _walkGoals;
+  List<WalkLogRecord> get walkLogs => _walkLogs;
+  List<GroomingPlanRecord> get groomingPlans => _groomingPlans;
+  List<GroomingLogRecord> get groomingLogs => _groomingLogs;
+  List<VetAppointmentRecord> get vetAppointments => _vetAppointments;
+  List<CostEntryRecord> get costEntries => _costEntries;
+  List<SymptomEntryRecord> get symptomEntries => _symptomEntries;
+  List<TrainingGoalRecord> get trainingGoals => _trainingGoals;
+  List<TrainingEntryRecord> get trainingEntries => _trainingEntries;
+  List<PetDocumentRecord> get petDocuments => _petDocuments;
+  List<SavedFilterRecord> get savedFilters => _savedFilters;
+  List<PhotoEntryRecord> get photoEntries => _photoEntries;
+  List<WeightGoalRecord> get weightGoals => _weightGoals;
+  List<BodyConditionEntry> get bodyConditionEntries =>
+      _bodyConditionEntries;
+
+  /// Reminder preferences derived from persisted settings.
+  ReminderPreferences get reminderPreferences => ReminderPreferences(
+        digestEnabled: _preferences.digestEnabled,
+        digestHour: _preferences.digestHour,
+        digestMinute: _preferences.digestMinute,
+        quietHoursEnabled: _preferences.quietHoursEnabled,
+        quietStartHour: _preferences.quietStartHour,
+        quietEndHour: _preferences.quietEndHour,
+        overdueAlertsEnabled: _preferences.overdueAlertsEnabled,
+        vaccineAlertsEnabled: _preferences.vaccineAlertsEnabled,
+        documentAlertsEnabled: _preferences.documentAlertsEnabled,
+      );
+
+  List<MedicationPlanRecord> medicationPlansForPet(int petId) =>
+      _medicationPlans.where((e) => e.petId == petId).toList();
+  List<MedicationDoseRecord> medicationDosesForPet(int petId) =>
+      _medicationDoses.where((e) => e.petId == petId).toList();
+  List<MealLogRecord> mealLogsForPet(int petId) =>
+      _mealLogs.where((e) => e.petId == petId).toList();
+  List<WalkLogRecord> walkLogsForPet(int petId) =>
+      _walkLogs.where((e) => e.petId == petId).toList();
+  List<GroomingPlanRecord> groomingPlansForPet(int petId) =>
+      _groomingPlans.where((e) => e.petId == petId).toList();
+  List<GroomingLogRecord> groomingLogsForPet(int petId) =>
+      _groomingLogs.where((e) => e.petId == petId).toList();
+  List<VetAppointmentRecord> vetAppointmentsForPet(int petId) =>
+      _vetAppointments.where((e) => e.petId == petId).toList();
+  List<CostEntryRecord> costEntriesForPet(int petId) =>
+      _costEntries.where((e) => e.petId == petId).toList();
+  List<SymptomEntryRecord> symptomEntriesForPet(int petId) =>
+      _symptomEntries.where((e) => e.petId == petId).toList();
+  List<TrainingEntryRecord> trainingEntriesForPet(int petId) =>
+      _trainingEntries.where((e) => e.petId == petId).toList();
+  List<TrainingGoalRecord> trainingGoalsForPet(int petId) =>
+      _trainingGoals.where((e) => e.petId == petId).toList();
+  List<PetDocumentRecord> petDocumentsForPet(int petId) =>
+      _petDocuments.where((e) => e.petId == petId).toList();
+  List<PhotoEntryRecord> photoEntriesForPet(int petId) =>
+      _photoEntries.where((e) => e.petId == petId).toList();
+  List<BodyConditionEntry> bodyConditionForPet(int petId) =>
+      _bodyConditionEntries.where((e) => e.petId == petId).toList();
+
+  WeightGoalRecord? activeWeightGoalForPet(int petId) {
+    for (final goal in _weightGoals) {
+      if (goal.petId == petId && goal.isActive) return goal;
+    }
+    return null;
+  }
+
+  FeedingPlanRecord? activeFeedingPlanForPet(int petId) {
+    for (final plan in _feedingPlans) {
+      if (plan.petId == petId && plan.isActive) return plan;
+    }
+    return null;
+  }
+
+  WalkGoalRecord? activeWalkGoalForPet(int petId) {
+    for (final goal in _walkGoals) {
+      if (goal.petId == petId && goal.isActive) return goal;
+    }
+    return null;
+  }
 
   ThemeMode get themeMode {
     switch (_preferences.themeMode) {
