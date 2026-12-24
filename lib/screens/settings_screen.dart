@@ -304,7 +304,7 @@ class SettingsScreen extends StatelessWidget {
                       style: TextStyle(color: PawColors.clay),
                     ),
                     subtitle: const Text(
-                      'Remove all pets, schedules, logs, weights, and records',
+                      'Remove all pets, schedules, logs, and care-hub data',
                     ),
                     onTap: () => _confirmClearAll(context),
                   ),
