@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pawlog/data/care_repository.dart';
-import 'package:pawlog/data/pawlog_database.dart';
+import 'package:pawlog/data/pawlog_database.dart' hide BodyConditionEntry;
 import 'package:pawlog/data/pawlog_repository.dart';
 import 'package:pawlog/domain/models/body_condition.dart';
 import 'package:pawlog/domain/models/feeding.dart';

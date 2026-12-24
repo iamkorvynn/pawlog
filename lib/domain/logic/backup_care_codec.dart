@@ -304,7 +304,7 @@ abstract final class CareBackupCodec {
         final createdAt = _t(item, 'createdAt', ctx, errors);
         final updatedAt = _t(item, 'updatedAt', ctx, errors);
         if (id == null || petId == null || name == null || doseMgPerKg == null || frequencyHours == null || startDate == null || isActive == null || createdAt == null || updatedAt == null) return null;
-        return MedicationPlanRecord(id: id!, petId: petId!, name: name!, doseMgPerKg: doseMgPerKg!, concentrationMgPerMl: _od(item, 'concentrationMgPerMl', ctx, errors), tabletStrengthMg: _od(item, 'tabletStrengthMg', ctx, errors), frequencyHours: frequencyHours!, startDate: startDate!, endDate: _ot(item, 'endDate', ctx, errors), instructions: _os(item, 'instructions', ctx, errors), isActive: isActive!, createdAt: createdAt!, updatedAt: updatedAt!);
+        return MedicationPlanRecord(id: id, petId: petId, name: name, doseMgPerKg: doseMgPerKg, concentrationMgPerMl: _od(item, 'concentrationMgPerMl', ctx, errors), tabletStrengthMg: _od(item, 'tabletStrengthMg', ctx, errors), frequencyHours: frequencyHours, startDate: startDate, endDate: _ot(item, 'endDate', ctx, errors), instructions: _os(item, 'instructions', ctx, errors), isActive: isActive, createdAt: createdAt, updatedAt: updatedAt);
       }),
       medicationDoses: _rows(root, 'medicationDoses', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -314,7 +314,7 @@ abstract final class CareBackupCodec {
         final doseMg = _d(item, 'doseMg', ctx, errors);
         final status = DoseStatus.tryParseStrict(item['status']);
         if (id == null || planId == null || petId == null || givenAt == null || doseMg == null || status == null) return null;
-        return MedicationDoseRecord(id: id!, planId: planId!, petId: petId!, givenAt: givenAt!, doseMg: doseMg!, volumeMl: _od(item, 'volumeMl', ctx, errors), status: status!, notes: _os(item, 'notes', ctx, errors));
+        return MedicationDoseRecord(id: id, planId: planId, petId: petId, givenAt: givenAt, doseMg: doseMg, volumeMl: _od(item, 'volumeMl', ctx, errors), status: status, notes: _os(item, 'notes', ctx, errors));
       }),
       feedingPlans: _rows(root, 'feedingPlans', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -326,7 +326,7 @@ abstract final class CareBackupCodec {
         final createdAt = _t(item, 'createdAt', ctx, errors);
         final updatedAt = _t(item, 'updatedAt', ctx, errors);
         if (id == null || petId == null || mealsPerDay == null || activityLevel == null || lifeStage == null || isActive == null || createdAt == null || updatedAt == null) return null;
-        return FeedingPlanRecord(id: id!, petId: petId!, mealsPerDay: mealsPerDay!, foodName: _os(item, 'foodName', ctx, errors), kcalPer100g: _od(item, 'kcalPer100g', ctx, errors), activityLevel: activityLevel!, lifeStage: lifeStage!, isActive: isActive!, createdAt: createdAt!, updatedAt: updatedAt!);
+        return FeedingPlanRecord(id: id, petId: petId, mealsPerDay: mealsPerDay, foodName: _os(item, 'foodName', ctx, errors), kcalPer100g: _od(item, 'kcalPer100g', ctx, errors), activityLevel: activityLevel, lifeStage: lifeStage, isActive: isActive, createdAt: createdAt, updatedAt: updatedAt);
       }),
       mealLogs: _rows(root, 'mealLogs', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -336,7 +336,7 @@ abstract final class CareBackupCodec {
         final grams = _d(item, 'grams', ctx, errors);
         final mealType = MealType.tryParseStrict(item['mealType']);
         if (id == null || petId == null || fedAt == null || foodName == null || grams == null || mealType == null) return null;
-        return MealLogRecord(id: id!, petId: petId!, fedAt: fedAt!, foodName: foodName!, grams: grams!, kcalPer100g: _od(item, 'kcalPer100g', ctx, errors), mealType: mealType!, notes: _os(item, 'notes', ctx, errors));
+        return MealLogRecord(id: id, petId: petId, fedAt: fedAt, foodName: foodName, grams: grams, kcalPer100g: _od(item, 'kcalPer100g', ctx, errors), mealType: mealType, notes: _os(item, 'notes', ctx, errors));
       }),
       walkGoals: _rows(root, 'walkGoals', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -348,7 +348,7 @@ abstract final class CareBackupCodec {
         final createdAt = _t(item, 'createdAt', ctx, errors);
         final updatedAt = _t(item, 'updatedAt', ctx, errors);
         if (id == null || petId == null || weeklyDistanceKm == null || weeklyMinutes == null || dailyWalks == null || isActive == null || createdAt == null || updatedAt == null) return null;
-        return WalkGoalRecord(id: id!, petId: petId!, weeklyDistanceKm: weeklyDistanceKm!, weeklyMinutes: weeklyMinutes!, dailyWalks: dailyWalks!, isActive: isActive!, createdAt: createdAt!, updatedAt: updatedAt!);
+        return WalkGoalRecord(id: id, petId: petId, weeklyDistanceKm: weeklyDistanceKm, weeklyMinutes: weeklyMinutes, dailyWalks: dailyWalks, isActive: isActive, createdAt: createdAt, updatedAt: updatedAt);
       }),
       walkLogs: _rows(root, 'walkLogs', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -358,7 +358,7 @@ abstract final class CareBackupCodec {
         final distanceKm = _d(item, 'distanceKm', ctx, errors);
         final intensity = WalkIntensity.tryParseStrict(item['intensity']);
         if (id == null || petId == null || startedAt == null || durationMinutes == null || distanceKm == null || intensity == null) return null;
-        return WalkLogRecord(id: id!, petId: petId!, startedAt: startedAt!, durationMinutes: durationMinutes!, distanceKm: distanceKm!, intensity: intensity!, routeNotes: _os(item, 'routeNotes', ctx, errors), notes: _os(item, 'notes', ctx, errors));
+        return WalkLogRecord(id: id, petId: petId, startedAt: startedAt, durationMinutes: durationMinutes, distanceKm: distanceKm, intensity: intensity, routeNotes: _os(item, 'routeNotes', ctx, errors), notes: _os(item, 'notes', ctx, errors));
       }),
       groomingPlans: _rows(root, 'groomingPlans', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -371,7 +371,7 @@ abstract final class CareBackupCodec {
         final createdAt = _t(item, 'createdAt', ctx, errors);
         final updatedAt = _t(item, 'updatedAt', ctx, errors);
         if (id == null || petId == null || service == null || intervalDays == null || coatType == null || nextDueAt == null || isActive == null || createdAt == null || updatedAt == null) return null;
-        return GroomingPlanRecord(id: id!, petId: petId!, service: service!, intervalDays: intervalDays!, coatType: coatType!, lastGroomedAt: _ot(item, 'lastGroomedAt', ctx, errors), nextDueAt: nextDueAt!, isActive: isActive!, createdAt: createdAt!, updatedAt: updatedAt!);
+        return GroomingPlanRecord(id: id, petId: petId, service: service, intervalDays: intervalDays, coatType: coatType, lastGroomedAt: _ot(item, 'lastGroomedAt', ctx, errors), nextDueAt: nextDueAt, isActive: isActive, createdAt: createdAt, updatedAt: updatedAt);
       }),
       groomingLogs: _rows(root, 'groomingLogs', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -379,7 +379,7 @@ abstract final class CareBackupCodec {
         final groomedAt = _t(item, 'groomedAt', ctx, errors);
         final service = GroomingService.tryParseStrict(item['service']);
         if (id == null || petId == null || groomedAt == null || service == null) return null;
-        return GroomingLogRecord(id: id!, petId: petId!, groomedAt: groomedAt!, service: service!, cost: _od(item, 'cost', ctx, errors), groomerName: _os(item, 'groomerName', ctx, errors), nextDueAt: _ot(item, 'nextDueAt', ctx, errors), notes: _os(item, 'notes', ctx, errors));
+        return GroomingLogRecord(id: id, petId: petId, groomedAt: groomedAt, service: service, cost: _od(item, 'cost', ctx, errors), groomerName: _os(item, 'groomerName', ctx, errors), nextDueAt: _ot(item, 'nextDueAt', ctx, errors), notes: _os(item, 'notes', ctx, errors));
       }),
       vetAppointments: _rows(root, 'vetAppointments', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -391,7 +391,7 @@ abstract final class CareBackupCodec {
         final createdAt = _t(item, 'createdAt', ctx, errors);
         final updatedAt = _t(item, 'updatedAt', ctx, errors);
         if (id == null || petId == null || title == null || visitType == null || scheduledAt == null || status == null || createdAt == null || updatedAt == null) return null;
-        return VetAppointmentRecord(id: id!, petId: petId!, title: title!, visitType: visitType!, scheduledAt: scheduledAt!, clinic: _os(item, 'clinic', ctx, errors), vetName: _os(item, 'vetName', ctx, errors), estimatedCost: _od(item, 'estimatedCost', ctx, errors), actualCost: _od(item, 'actualCost', ctx, errors), status: status!, notes: _os(item, 'notes', ctx, errors), createdAt: createdAt!, updatedAt: updatedAt!);
+        return VetAppointmentRecord(id: id, petId: petId, title: title, visitType: visitType, scheduledAt: scheduledAt, clinic: _os(item, 'clinic', ctx, errors), vetName: _os(item, 'vetName', ctx, errors), estimatedCost: _od(item, 'estimatedCost', ctx, errors), actualCost: _od(item, 'actualCost', ctx, errors), status: status, notes: _os(item, 'notes', ctx, errors), createdAt: createdAt, updatedAt: updatedAt);
       }),
       costEntries: _rows(root, 'costEntries', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -400,7 +400,7 @@ abstract final class CareBackupCodec {
         final amount = _d(item, 'amount', ctx, errors);
         final spentAt = _t(item, 'spentAt', ctx, errors);
         if (id == null || petId == null || category == null || amount == null || spentAt == null) return null;
-        return CostEntryRecord(id: id!, petId: petId!, category: category!, amount: amount!, spentAt: spentAt!, notes: _os(item, 'notes', ctx, errors));
+        return CostEntryRecord(id: id, petId: petId, category: category, amount: amount, spentAt: spentAt, notes: _os(item, 'notes', ctx, errors));
       }),
       symptomEntries: _rows(root, 'symptomEntries', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -412,7 +412,7 @@ abstract final class CareBackupCodec {
         final energy = EnergyLevel.tryParseStrict(item['energy']);
         final vetContacted = _b(item, 'vetContacted', ctx, errors);
         if (id == null || petId == null || observedAt == null || symptom == null || severity == null || appetite == null || energy == null || vetContacted == null) return null;
-        return SymptomEntryRecord(id: id!, petId: petId!, observedAt: observedAt!, symptom: symptom!, severity: severity!, appetite: appetite!, energy: energy!, temperatureC: _od(item, 'temperatureC', ctx, errors), vetContacted: vetContacted!, notes: _os(item, 'notes', ctx, errors));
+        return SymptomEntryRecord(id: id, petId: petId, observedAt: observedAt, symptom: symptom, severity: severity, appetite: appetite, energy: energy, temperatureC: _od(item, 'temperatureC', ctx, errors), vetContacted: vetContacted, notes: _os(item, 'notes', ctx, errors));
       }),
       trainingGoals: _rows(root, 'trainingGoals', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -425,7 +425,7 @@ abstract final class CareBackupCodec {
         final createdAt = _t(item, 'createdAt', ctx, errors);
         final updatedAt = _t(item, 'updatedAt', ctx, errors);
         if (id == null || petId == null || skill == null || category == null || targetLevel == null || currentLevel == null || isActive == null || createdAt == null || updatedAt == null) return null;
-        return TrainingGoalRecord(id: id!, petId: petId!, skill: skill!, category: category!, targetLevel: targetLevel!, targetDate: _ot(item, 'targetDate', ctx, errors), currentLevel: currentLevel!, isActive: isActive!, createdAt: createdAt!, updatedAt: updatedAt!);
+        return TrainingGoalRecord(id: id, petId: petId, skill: skill, category: category, targetLevel: targetLevel, targetDate: _ot(item, 'targetDate', ctx, errors), currentLevel: currentLevel, isActive: isActive, createdAt: createdAt, updatedAt: updatedAt);
       }),
       trainingEntries: _rows(root, 'trainingEntries', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -437,7 +437,7 @@ abstract final class CareBackupCodec {
         final successRate = _d(item, 'successRate', ctx, errors);
         final isMilestone = _b(item, 'isMilestone', ctx, errors);
         if (id == null || petId == null || trainedAt == null || skill == null || category == null || durationMinutes == null || successRate == null || isMilestone == null) return null;
-        return TrainingEntryRecord(id: id!, petId: petId!, trainedAt: trainedAt!, skill: skill!, category: category!, durationMinutes: durationMinutes!, successRate: successRate!, isMilestone: isMilestone!, notes: _os(item, 'notes', ctx, errors));
+        return TrainingEntryRecord(id: id, petId: petId, trainedAt: trainedAt, skill: skill, category: category, durationMinutes: durationMinutes, successRate: successRate, isMilestone: isMilestone, notes: _os(item, 'notes', ctx, errors));
       }),
       petDocuments: _rows(root, 'petDocuments', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -447,7 +447,7 @@ abstract final class CareBackupCodec {
         final createdAt = _t(item, 'createdAt', ctx, errors);
         final updatedAt = _t(item, 'updatedAt', ctx, errors);
         if (id == null || petId == null || title == null || category == null || createdAt == null || updatedAt == null) return null;
-        return PetDocumentRecord(id: id!, petId: petId!, title: title!, category: category!, issuedAt: _ot(item, 'issuedAt', ctx, errors), expiresAt: _ot(item, 'expiresAt', ctx, errors), referenceNumber: _os(item, 'referenceNumber', ctx, errors), issuer: _os(item, 'issuer', ctx, errors), filePath: _os(item, 'filePath', ctx, errors), notes: _os(item, 'notes', ctx, errors), createdAt: createdAt!, updatedAt: updatedAt!);
+        return PetDocumentRecord(id: id, petId: petId, title: title, category: category, issuedAt: _ot(item, 'issuedAt', ctx, errors), expiresAt: _ot(item, 'expiresAt', ctx, errors), referenceNumber: _os(item, 'referenceNumber', ctx, errors), issuer: _os(item, 'issuer', ctx, errors), filePath: _os(item, 'filePath', ctx, errors), notes: _os(item, 'notes', ctx, errors), createdAt: createdAt, updatedAt: updatedAt);
       }),
       savedFilters: _rows(root, 'savedFilters', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -459,7 +459,7 @@ abstract final class CareBackupCodec {
         final createdAt = _t(item, 'createdAt', ctx, errors);
         final updatedAt = _t(item, 'updatedAt', ctx, errors);
         if (id == null || name == null || query == null || sortKey == null || onlyOverdue == null || includeArchived == null || createdAt == null || updatedAt == null) return null;
-        return SavedFilterRecord(id: id!, name: name!, query: query!, species: (item['species'] == null ? null : PetSpecies.tryParseStrict(item['species'])), sortKey: sortKey!, onlyOverdue: onlyOverdue!, includeArchived: includeArchived!, createdAt: createdAt!, updatedAt: updatedAt!);
+        return SavedFilterRecord(id: id, name: name, query: query, species: (item['species'] == null ? null : PetSpecies.tryParseStrict(item['species'])), sortKey: sortKey, onlyOverdue: onlyOverdue, includeArchived: includeArchived, createdAt: createdAt, updatedAt: updatedAt);
       }),
       photoEntries: _rows(root, 'photoEntries', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -467,7 +467,7 @@ abstract final class CareBackupCodec {
         final photoPath = _s(item, 'photoPath', ctx, errors);
         final takenAt = _t(item, 'takenAt', ctx, errors);
         if (id == null || petId == null || photoPath == null || takenAt == null) return null;
-        return PhotoEntryRecord(id: id!, petId: petId!, photoPath: photoPath!, takenAt: takenAt!, caption: _os(item, 'caption', ctx, errors), milestone: _os(item, 'milestone', ctx, errors));
+        return PhotoEntryRecord(id: id, petId: petId, photoPath: photoPath, takenAt: takenAt, caption: _os(item, 'caption', ctx, errors), milestone: _os(item, 'milestone', ctx, errors));
       }),
       weightGoals: _rows(root, 'weightGoals', petIds, errors, (item, ctx) {
         final id = _i(item, 'id', ctx, errors);
@@ -477,7 +477,7 @@ abstract final class CareBackupCodec {
         final createdAt = _t(item, 'createdAt', ctx, errors);
         final isActive = _b(item, 'isActive', ctx, errors);
         if (id == null || petId == null || targetWeightKg == null || startWeightKg == null || createdAt == null || isActive == null) return null;
-        return WeightGoalRecord(id: id!, petId: petId!, targetWeightKg: targetWeightKg!, targetDate: _ot(item, 'targetDate', ctx, errors), startWeightKg: startWeightKg!, createdAt: createdAt!, isActive: isActive!);
+        return WeightGoalRecord(id: id, petId: petId, targetWeightKg: targetWeightKg, targetDate: _ot(item, 'targetDate', ctx, errors), startWeightKg: startWeightKg, createdAt: createdAt, isActive: isActive);
       }),
       bodyConditionEntries:
           _rows(root, 'bodyConditionEntries', petIds, errors, (item, ctx) {

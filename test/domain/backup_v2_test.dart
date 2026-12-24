@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pawlog/data/care_repository.dart';
-import 'package:pawlog/data/pawlog_database.dart';
+import 'package:pawlog/data/pawlog_database.dart' hide VetRecord;
 import 'package:pawlog/data/pawlog_repository.dart';
 import 'package:pawlog/domain/logic/backup_care_codec.dart';
 import 'package:pawlog/domain/logic/backup_serializer.dart';
