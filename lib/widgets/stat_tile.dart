@@ -88,7 +88,12 @@ class StatTile extends StatelessWidget {
       ),
     );
 
-    if (onTap == null) return tile;
-    return BouncyPress(onTap: onTap, child: tile);
+    final labelled = Semantics(
+      button: onTap != null,
+      label: '$label: ${value ?? valueText ?? 'not available'}',
+      child: ExcludeSemantics(child: tile),
+    );
+    if (onTap == null) return labelled;
+    return BouncyPress(onTap: onTap, child: labelled);
   }
 }
