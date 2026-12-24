@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../domain/logic/backup_care_codec.dart';
 import '../domain/models/body_condition.dart';
 import '../domain/models/feeding.dart';
 import '../domain/models/grooming.dart';
@@ -971,5 +972,308 @@ class CareRepository {
     await db.delete(db.photoEntries).go();
     await db.delete(db.weightGoals).go();
     await db.delete(db.bodyConditionEntries).go();
+  }
+
+  // -------------------------------------------------------------------------
+  // Backup snapshot / restore (schema v2)
+  // -------------------------------------------------------------------------
+
+  /// Reads every care-expansion table into a backup snapshot.
+  Future<CareBackupData> snapshot() async {
+    return CareBackupData(
+
+      medicationPlans: await watchMedicationPlans().first,
+      medicationDoses: await watchMedicationDoses().first,
+      feedingPlans: await watchFeedingPlans().first,
+      mealLogs: await watchMealLogs().first,
+      walkGoals: await watchWalkGoals().first,
+      walkLogs: await watchWalkLogs().first,
+      groomingPlans: await watchGroomingPlans().first,
+      groomingLogs: await watchGroomingLogs().first,
+      vetAppointments: await watchVetAppointments().first,
+      costEntries: await watchCostEntries().first,
+      symptomEntries: await watchSymptomEntries().first,
+      trainingGoals: await watchTrainingGoals().first,
+      trainingEntries: await watchTrainingEntries().first,
+      petDocuments: await watchPetDocuments().first,
+      savedFilters: await watchSavedFilters().first,
+      photoEntries: await watchPhotoEntries().first,
+      weightGoals: await watchWeightGoals().first,
+      bodyConditionEntries: await watchBodyConditionEntries().first,
+    );
+  }
+
+  /// Inserts a backup snapshot preserving row ids. Caller clears existing
+  /// care data first and wraps this in a transaction.
+  Future<void> restore(CareBackupData data) async {
+
+    for (final r in data.medicationPlans) {
+      await db.into(db.medicationPlans).insert(
+        MedicationPlansCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          name: r.name,
+          doseMgPerKg: r.doseMgPerKg,
+          concentrationMgPerMl: Value(r.concentrationMgPerMl),
+          tabletStrengthMg: Value(r.tabletStrengthMg),
+          frequencyHours: r.frequencyHours,
+          startDate: r.startDate,
+          endDate: Value(r.endDate),
+          instructions: Value(r.instructions),
+          isActive: Value(r.isActive),
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        ),
+      );
+    }
+    for (final r in data.medicationDoses) {
+      await db.into(db.medicationDoses).insert(
+        MedicationDosesCompanion.insert(
+          id: Value(r.id),
+          planId: r.planId,
+          petId: r.petId,
+          givenAt: r.givenAt,
+          doseMg: r.doseMg,
+          volumeMl: Value(r.volumeMl),
+          status: Value(r.status.storageKey),
+          notes: Value(r.notes),
+        ),
+      );
+    }
+    for (final r in data.feedingPlans) {
+      await db.into(db.feedingPlans).insert(
+        FeedingPlansCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          mealsPerDay: Value(r.mealsPerDay),
+          foodName: Value(r.foodName),
+          kcalPer100g: Value(r.kcalPer100g),
+          activityLevel: Value(r.activityLevel.storageKey),
+          lifeStage: Value(r.lifeStage.storageKey),
+          isActive: Value(r.isActive),
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        ),
+      );
+    }
+    for (final r in data.mealLogs) {
+      await db.into(db.mealLogs).insert(
+        MealLogsCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          fedAt: r.fedAt,
+          foodName: r.foodName,
+          grams: r.grams,
+          kcalPer100g: Value(r.kcalPer100g),
+          mealType: Value(r.mealType.storageKey),
+          notes: Value(r.notes),
+        ),
+      );
+    }
+    for (final r in data.walkGoals) {
+      await db.into(db.walkGoals).insert(
+        WalkGoalsCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          weeklyDistanceKm: r.weeklyDistanceKm,
+          weeklyMinutes: r.weeklyMinutes,
+          dailyWalks: Value(r.dailyWalks),
+          isActive: Value(r.isActive),
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        ),
+      );
+    }
+    for (final r in data.walkLogs) {
+      await db.into(db.walkLogs).insert(
+        WalkLogsCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          startedAt: r.startedAt,
+          durationMinutes: r.durationMinutes,
+          distanceKm: r.distanceKm,
+          intensity: Value(r.intensity.storageKey),
+          routeNotes: Value(r.routeNotes),
+          notes: Value(r.notes),
+        ),
+      );
+    }
+    for (final r in data.groomingPlans) {
+      await db.into(db.groomingPlans).insert(
+        GroomingPlansCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          service: r.service.storageKey,
+          intervalDays: r.intervalDays,
+          coatType: Value(r.coatType.storageKey),
+          lastGroomedAt: Value(r.lastGroomedAt),
+          nextDueAt: r.nextDueAt,
+          isActive: Value(r.isActive),
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        ),
+      );
+    }
+    for (final r in data.groomingLogs) {
+      await db.into(db.groomingLogs).insert(
+        GroomingLogsCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          groomedAt: r.groomedAt,
+          service: r.service.storageKey,
+          cost: Value(r.cost),
+          groomerName: Value(r.groomerName),
+          nextDueAt: Value(r.nextDueAt),
+          notes: Value(r.notes),
+        ),
+      );
+    }
+    for (final r in data.vetAppointments) {
+      await db.into(db.vetAppointments).insert(
+        VetAppointmentsCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          title: r.title,
+          visitType: Value(r.visitType.storageKey),
+          scheduledAt: r.scheduledAt,
+          clinic: Value(r.clinic),
+          vetName: Value(r.vetName),
+          estimatedCost: Value(r.estimatedCost),
+          actualCost: Value(r.actualCost),
+          status: Value(r.status.storageKey),
+          notes: Value(r.notes),
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        ),
+      );
+    }
+    for (final r in data.costEntries) {
+      await db.into(db.costEntries).insert(
+        CostEntriesCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          category: r.category,
+          amount: r.amount,
+          spentAt: r.spentAt,
+          notes: Value(r.notes),
+        ),
+      );
+    }
+    for (final r in data.symptomEntries) {
+      await db.into(db.symptomEntries).insert(
+        SymptomEntriesCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          observedAt: r.observedAt,
+          symptom: r.symptom.storageKey,
+          severity: Value(r.severity.storageKey),
+          appetite: Value(r.appetite.storageKey),
+          energy: Value(r.energy.storageKey),
+          temperatureC: Value(r.temperatureC),
+          vetContacted: Value(r.vetContacted),
+          notes: Value(r.notes),
+        ),
+      );
+    }
+    for (final r in data.trainingGoals) {
+      await db.into(db.trainingGoals).insert(
+        TrainingGoalsCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          skill: r.skill,
+          category: Value(r.category.storageKey),
+          targetLevel: Value(r.targetLevel.storageKey),
+          targetDate: Value(r.targetDate),
+          currentLevel: Value(r.currentLevel.storageKey),
+          isActive: Value(r.isActive),
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        ),
+      );
+    }
+    for (final r in data.trainingEntries) {
+      await db.into(db.trainingEntries).insert(
+        TrainingEntriesCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          trainedAt: r.trainedAt,
+          skill: r.skill,
+          category: Value(r.category.storageKey),
+          durationMinutes: r.durationMinutes,
+          successRate: Value(r.successRate),
+          isMilestone: Value(r.isMilestone),
+          notes: Value(r.notes),
+        ),
+      );
+    }
+    for (final r in data.petDocuments) {
+      await db.into(db.petDocuments).insert(
+        PetDocumentsCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          title: r.title,
+          category: Value(r.category.storageKey),
+          issuedAt: Value(r.issuedAt),
+          expiresAt: Value(r.expiresAt),
+          referenceNumber: Value(r.referenceNumber),
+          issuer: Value(r.issuer),
+          filePath: Value(r.filePath),
+          notes: Value(r.notes),
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        ),
+      );
+    }
+    for (final r in data.savedFilters) {
+      await db.into(db.savedFilters).insert(
+        SavedFiltersCompanion.insert(
+          id: Value(r.id),
+          name: r.name,
+          query: Value(r.query),
+          species: Value(r.species?.storageKey),
+          sortKey: Value(r.sortKey),
+          onlyOverdue: Value(r.onlyOverdue),
+          includeArchived: Value(r.includeArchived),
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        ),
+      );
+    }
+    for (final r in data.photoEntries) {
+      await db.into(db.photoEntries).insert(
+        PhotoEntriesCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          photoPath: r.photoPath,
+          takenAt: r.takenAt,
+          caption: Value(r.caption),
+          milestone: Value(r.milestone),
+        ),
+      );
+    }
+    for (final r in data.weightGoals) {
+      await db.into(db.weightGoals).insert(
+        WeightGoalsCompanion.insert(
+          id: Value(r.id),
+          petId: r.petId,
+          targetWeightKg: r.targetWeightKg,
+          targetDate: Value(r.targetDate),
+          startWeightKg: r.startWeightKg,
+          createdAt: r.createdAt,
+          isActive: Value(r.isActive),
+        ),
+      );
+    }
+    for (final r in data.bodyConditionEntries) {
+      await db.into(db.bodyConditionEntries).insert(
+            BodyConditionEntriesCompanion.insert(
+              id: Value(r.id),
+              petId: r.petId,
+              recordedAt: r.recordedAt,
+              score: r.score.score,
+              notes: Value(r.notes),
+            ),
+          );
+    }
   }
 }
