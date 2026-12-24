@@ -607,4 +607,173 @@ class CareRepository {
         vetContacted: row.vetContacted,
         notes: row.notes,
       );
+
+  // -------------------------------------------------------------------------
+  // Training goals and entries
+  // -------------------------------------------------------------------------
+
+  Stream<List<TrainingGoalRecord>> watchTrainingGoals() =>
+      (db.select(db.trainingGoals)..orderBy([(t) => OrderingTerm.asc(t.skill)]))
+          .watch()
+          .map((rows) => rows.map(_mapTrainingGoal).toList());
+
+  Stream<List<TrainingEntryRecord>> watchTrainingEntries() =>
+      (db.select(db.trainingEntries)
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.trainedAt),
+              (t) => OrderingTerm.desc(t.id),
+            ]))
+          .watch()
+          .map((rows) => rows.map(_mapTrainingEntry).toList());
+
+  Future<int> createTrainingGoal(TrainingGoalRecord goal) {
+    final ts = now;
+    return db.into(db.trainingGoals).insert(
+          TrainingGoalsCompanion.insert(
+            petId: goal.petId,
+            skill: goal.skill.trim(),
+            category: Value(goal.category.storageKey),
+            targetLevel: Value(goal.targetLevel.storageKey),
+            targetDate: Value(goal.targetDate),
+            currentLevel: Value(goal.currentLevel.storageKey),
+            isActive: Value(goal.isActive),
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+  }
+
+  Future<void> updateTrainingGoal(TrainingGoalRecord goal) async {
+    await (db.update(db.trainingGoals)..where((t) => t.id.equals(goal.id)))
+        .write(
+      TrainingGoalsCompanion(
+        skill: Value(goal.skill.trim()),
+        category: Value(goal.category.storageKey),
+        targetLevel: Value(goal.targetLevel.storageKey),
+        targetDate: Value(goal.targetDate),
+        currentLevel: Value(goal.currentLevel.storageKey),
+        isActive: Value(goal.isActive),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  Future<void> deleteTrainingGoal(int id) async {
+    await (db.delete(db.trainingGoals)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<int> logTraining(TrainingEntryRecord entry) {
+    return db.into(db.trainingEntries).insert(
+          TrainingEntriesCompanion.insert(
+            petId: entry.petId,
+            trainedAt: entry.trainedAt,
+            skill: entry.skill.trim(),
+            category: Value(entry.category.storageKey),
+            durationMinutes: entry.durationMinutes,
+            successRate: Value(entry.successRate.clamp(0, 1).toDouble()),
+            isMilestone: Value(entry.isMilestone),
+            notes: Value(_blank(entry.notes)),
+          ),
+        );
+  }
+
+  Future<void> deleteTrainingEntry(int id) async {
+    await (db.delete(db.trainingEntries)..where((t) => t.id.equals(id))).go();
+  }
+
+  TrainingGoalRecord _mapTrainingGoal(TrainingGoal row) => TrainingGoalRecord(
+        id: row.id,
+        petId: row.petId,
+        skill: row.skill,
+        category:
+            TrainingCategory.tryParseStrict(row.category) ??
+                TrainingCategory.obedience,
+        targetLevel:
+            SkillLevel.tryParseStrict(row.targetLevel) ?? SkillLevel.reliable,
+        targetDate: row.targetDate,
+        currentLevel:
+            SkillLevel.tryParseStrict(row.currentLevel) ?? SkillLevel.beginner,
+        isActive: row.isActive,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      );
+
+  TrainingEntryRecord _mapTrainingEntry(TrainingEntry row) =>
+      TrainingEntryRecord(
+        id: row.id,
+        petId: row.petId,
+        trainedAt: row.trainedAt,
+        skill: row.skill,
+        category:
+            TrainingCategory.tryParseStrict(row.category) ??
+                TrainingCategory.obedience,
+        durationMinutes: row.durationMinutes,
+        successRate: row.successRate,
+        isMilestone: row.isMilestone,
+        notes: row.notes,
+      );
+
+  // -------------------------------------------------------------------------
+  // Pet documents vault
+  // -------------------------------------------------------------------------
+
+  Stream<List<PetDocumentRecord>> watchPetDocuments() =>
+      (db.select(db.petDocuments)..orderBy([(t) => OrderingTerm.asc(t.title)]))
+          .watch()
+          .map((rows) => rows.map(_mapPetDocument).toList());
+
+  Future<int> createPetDocument(PetDocumentRecord doc) {
+    final ts = now;
+    return db.into(db.petDocuments).insert(
+          PetDocumentsCompanion.insert(
+            petId: doc.petId,
+            title: doc.title.trim(),
+            category: Value(doc.category.storageKey),
+            issuedAt: Value(doc.issuedAt),
+            expiresAt: Value(doc.expiresAt),
+            referenceNumber: Value(_blank(doc.referenceNumber)),
+            issuer: Value(_blank(doc.issuer)),
+            filePath: Value(_blank(doc.filePath)),
+            notes: Value(_blank(doc.notes)),
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+  }
+
+  Future<void> updatePetDocument(PetDocumentRecord doc) async {
+    await (db.update(db.petDocuments)..where((t) => t.id.equals(doc.id)))
+        .write(
+      PetDocumentsCompanion(
+        title: Value(doc.title.trim()),
+        category: Value(doc.category.storageKey),
+        issuedAt: Value(doc.issuedAt),
+        expiresAt: Value(doc.expiresAt),
+        referenceNumber: Value(_blank(doc.referenceNumber)),
+        issuer: Value(_blank(doc.issuer)),
+        filePath: Value(_blank(doc.filePath)),
+        notes: Value(_blank(doc.notes)),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  Future<void> deletePetDocument(int id) async {
+    await (db.delete(db.petDocuments)..where((t) => t.id.equals(id))).go();
+  }
+
+  PetDocumentRecord _mapPetDocument(PetDocument row) => PetDocumentRecord(
+        id: row.id,
+        petId: row.petId,
+        title: row.title,
+        category: DocumentCategory.fromStorageKey(row.category),
+        issuedAt: row.issuedAt,
+        expiresAt: row.expiresAt,
+        referenceNumber: row.referenceNumber,
+        issuer: row.issuer,
+        filePath: row.filePath,
+        notes: row.notes,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      );
 }
