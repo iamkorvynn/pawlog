@@ -516,6 +516,12 @@ void main() {
 
       expect(find.text('Nova'), findsWidgets);
       expect(find.text('On track'), findsOneWidget);
+      expect(find.text('Care tools'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byType(WeightTrendLineChart),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.byType(WeightTrendLineChart), findsOneWidget);
 
       await tester.scrollUntilVisible(
@@ -563,6 +569,8 @@ void main() {
         250,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.text('Import JSON backup'));
+      await _settleDb(tester);
       await tester.tap(find.text('Import JSON backup'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));

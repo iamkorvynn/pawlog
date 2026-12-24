@@ -86,7 +86,7 @@ void main() {
     final jsonText = BackupSerializer.encode(_validBackup());
     final decoded = BackupSerializer.decodeAndValidate(jsonText);
 
-    expect(decoded.schemaVersion, 1);
+    expect(decoded.schemaVersion, 2);
     expect(decoded.preferences.themeMode, AppThemeChoice.dark);
     expect(decoded.preferences.weightUnit, WeightUnit.lb);
     expect(decoded.preferences.notificationsEnabled, isTrue);
