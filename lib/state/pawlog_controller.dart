@@ -492,6 +492,35 @@ class PawLogController extends ChangeNotifier {
       care.logGrooming(log, planId: planId);
   Future<void> deleteGroomingLog(int id) => care.deleteGroomingLog(id);
 
+  Future<int> createVetAppointment(VetAppointmentRecord appt) =>
+      care.createVetAppointment(appt);
+  Future<void> updateVetAppointment(VetAppointmentRecord appt) =>
+      care.updateVetAppointment(appt);
+  Future<void> deleteVetAppointment(int id) => care.deleteVetAppointment(id);
+  Future<int> addCostEntry(CostEntryRecord entry) => care.addCostEntry(entry);
+  Future<void> deleteCostEntry(int id) => care.deleteCostEntry(id);
+
+  Future<int> addSymptomEntry(SymptomEntryRecord entry) =>
+      care.addSymptomEntry(entry);
+  Future<void> updateSymptomEntry(SymptomEntryRecord entry) =>
+      care.updateSymptomEntry(entry);
+  Future<void> deleteSymptomEntry(int id) => care.deleteSymptomEntry(id);
+
+  Future<int> createTrainingGoal(TrainingGoalRecord goal) =>
+      care.createTrainingGoal(goal);
+  Future<void> updateTrainingGoal(TrainingGoalRecord goal) =>
+      care.updateTrainingGoal(goal);
+  Future<void> deleteTrainingGoal(int id) => care.deleteTrainingGoal(id);
+  Future<int> logTraining(TrainingEntryRecord entry) =>
+      care.logTraining(entry);
+  Future<void> deleteTrainingEntry(int id) => care.deleteTrainingEntry(id);
+
+  Future<int> createPetDocument(PetDocumentRecord doc) =>
+      care.createPetDocument(doc);
+  Future<void> updatePetDocument(PetDocumentRecord doc) =>
+      care.updatePetDocument(doc);
+  Future<void> deletePetDocument(int id) => care.deletePetDocument(id);
+
   @override
   void dispose() {
     for (final sub in _subscriptions) {
