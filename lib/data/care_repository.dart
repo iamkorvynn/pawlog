@@ -11,7 +11,8 @@ import '../domain/models/species.dart';
 import '../domain/models/training.dart';
 import '../domain/models/vet_visit.dart';
 import '../domain/models/walk.dart';
-import 'pawlog_database.dart';
+import 'pawlog_database.dart' hide BodyConditionEntry;
+import 'pawlog_database.dart' as db_row show BodyConditionEntry;
 
 /// Repository for the care-expansion tables (schema v2): medication,
 /// feeding, walks, grooming, vet appointments, costs, health diary,
@@ -935,7 +936,7 @@ class CareRepository {
         isActive: row.isActive,
       );
 
-  BodyConditionEntry _mapBodyConditionEntry(BodyConditionEntry row) =>
+  BodyConditionEntry _mapBodyConditionEntry(db_row.BodyConditionEntry row) =>
       BodyConditionEntry(
         id: row.id,
         petId: row.petId,
