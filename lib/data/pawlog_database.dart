@@ -19,6 +19,7 @@ class Pets extends Table {
   TextColumn get sex => text().withDefault(const Constant('unknown'))();
   DateTimeColumn get dateOfBirth => dateTime().nullable()();
   RealColumn get weightKg => real().nullable()();
+  RealColumn get targetWeightKg => real().nullable()();
   TextColumn get microchip => text().nullable()();
   TextColumn get photoPath => text().nullable()();
   TextColumn get notes => text().nullable()();
@@ -76,6 +77,7 @@ class WeightEntries extends Table {
       integer().references(Pets, #id, onDelete: KeyAction.cascade)();
   DateTimeColumn get recordedAt => dateTime()();
   RealColumn get weightKg => real()();
+  IntColumn get bodyConditionScore => integer().nullable()();
   TextColumn get notes => text().nullable()();
 }
 
@@ -93,6 +95,9 @@ class VetRecords extends Table {
   TextColumn get clinic => text().nullable()();
   TextColumn get notes => text().nullable()();
   BoolColumn get isVaccine => boolean().withDefault(const Constant(false))();
+  RealColumn get cost => real().nullable()();
+  TextColumn get batchNumber => text().nullable()();
+  TextColumn get manufacturer => text().nullable()();
 }
 
 /// Medication plans with weight-based dosing parameters.
@@ -393,6 +398,25 @@ class AppSettings extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get onboardingCompleted =>
       boolean().withDefault(const Constant(false))();
+  BoolColumn get digestEnabled =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get digestHour => integer().withDefault(const Constant(8))();
+  IntColumn get digestMinute => integer().withDefault(const Constant(0))();
+  BoolColumn get quietHoursEnabled =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get quietStartHour => integer().withDefault(const Constant(22))();
+  IntColumn get quietEndHour => integer().withDefault(const Constant(7))();
+  BoolColumn get overdueAlertsEnabled =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get vaccineAlertsEnabled =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get documentAlertsEnabled =>
+      boolean().withDefault(const Constant(true))();
+  TextColumn get currencyCode => text().withDefault(const Constant('INR'))();
+  RealColumn get monthlyBudget => real().nullable()();
+  BoolColumn get reduceMotion =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get largeText => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -407,6 +431,24 @@ class AppSettings extends Table {
     WeightEntries,
     VetRecords,
     AppSettings,
+    MedicationPlans,
+    MedicationDoses,
+    FeedingPlans,
+    MealLogs,
+    WalkGoals,
+    WalkLogs,
+    GroomingPlans,
+    GroomingLogs,
+    VetAppointments,
+    CostEntries,
+    SymptomEntries,
+    TrainingGoals,
+    TrainingEntries,
+    PetDocuments,
+    SavedFilters,
+    PhotoEntries,
+    WeightGoals,
+    BodyConditionEntries,
   ],
 )
 class PawLogDatabase extends _$PawLogDatabase {
@@ -419,7 +461,7 @@ class PawLogDatabase extends _$PawLogDatabase {
   factory PawLogDatabase.persistent() => PawLogDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -431,7 +473,45 @@ class PawLogDatabase extends _$PawLogDatabase {
           );
         },
         onUpgrade: (m, from, to) async {
-          // Sequential schema migrations go here.
+          if (from < 2) {
+            // Care-expansion tables (schema v2).
+            await m.createTable(medicationPlans);
+            await m.createTable(medicationDoses);
+            await m.createTable(feedingPlans);
+            await m.createTable(mealLogs);
+            await m.createTable(walkGoals);
+            await m.createTable(walkLogs);
+            await m.createTable(groomingPlans);
+            await m.createTable(groomingLogs);
+            await m.createTable(vetAppointments);
+            await m.createTable(costEntries);
+            await m.createTable(symptomEntries);
+            await m.createTable(trainingGoals);
+            await m.createTable(trainingEntries);
+            await m.createTable(petDocuments);
+            await m.createTable(savedFilters);
+            await m.createTable(photoEntries);
+            await m.createTable(weightGoals);
+            await m.createTable(bodyConditionEntries);
+            await m.addColumn(pets, pets.targetWeightKg);
+            await m.addColumn(weightEntries, weightEntries.bodyConditionScore);
+            await m.addColumn(vetRecords, vetRecords.cost);
+            await m.addColumn(vetRecords, vetRecords.batchNumber);
+            await m.addColumn(vetRecords, vetRecords.manufacturer);
+            await m.addColumn(appSettings, appSettings.digestEnabled);
+            await m.addColumn(appSettings, appSettings.digestHour);
+            await m.addColumn(appSettings, appSettings.digestMinute);
+            await m.addColumn(appSettings, appSettings.quietHoursEnabled);
+            await m.addColumn(appSettings, appSettings.quietStartHour);
+            await m.addColumn(appSettings, appSettings.quietEndHour);
+            await m.addColumn(appSettings, appSettings.overdueAlertsEnabled);
+            await m.addColumn(appSettings, appSettings.vaccineAlertsEnabled);
+            await m.addColumn(appSettings, appSettings.documentAlertsEnabled);
+            await m.addColumn(appSettings, appSettings.currencyCode);
+            await m.addColumn(appSettings, appSettings.monthlyBudget);
+            await m.addColumn(appSettings, appSettings.reduceMotion);
+            await m.addColumn(appSettings, appSettings.largeText);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON;');
